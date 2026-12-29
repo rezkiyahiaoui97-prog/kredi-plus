@@ -1,0 +1,2770 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1b85f3" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Krédi+" />
+  <title>Krédi+ — Carnet Crédit &amp; Caisse</title>
+  <style>
+    :root {
+      --bg: #f4f8fc;
+      --surface: #ffffff;
+      --surface-soft: #eef5fc;
+      --border: #e3ecf5;
+      --text: #102033;
+      --muted: #708299;
+      --blue: #1b85f3;
+      --blue-dark: #116fd4;
+      --blue-soft: #e6f2ff;
+      --green: #16a34a;
+      --green-soft: #e9f9ef;
+      --red: #ef4444;
+      --red-soft: #fef0f0;
+      --amber: #d97706;
+      --amber-soft: #fef5e7;
+      --shadow: 0 2px 12px rgba(16, 32, 51, 0.06);
+      --shadow-fab: 0 8px 22px rgba(27, 133, 243, 0.35);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Arabic", sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+    /* App shell */
+    .shell {
+      max-width: 540px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: 84px;
+    }
+    @media (min-width: 600px) {
+      body { background: #e8f0f8; }
+      .shell {
+        box-shadow: 0 0 0 1px var(--border), 0 16px 48px rgba(16, 32, 51, 0.08);
+      }
+    }
+
+    /* Notice shown ONLY if JavaScript is disabled in a preview viewer */
+    .nojs-banner {
+      margin: 12px;
+      padding: 12px 14px;
+      background: #fef5e7;
+      border: 1px solid #f59e0b;
+      border-radius: 12px;
+      color: #7c2d12;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .hdr-book {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .hdr-title-wrap { min-width: 0; }
+    .hdr-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hdr-sub {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hdr-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 0;
+      background: var(--surface-soft);
+      color: var(--blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.danger { background: var(--red-soft); color: var(--red); }
+
+    /* Content container */
+    .content { padding: 12px 14px 16px; }
+
+    /* Segmented toggle: CLIENTS | FOURNISSEURS */
+    .segmented {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .seg-btn {
+      height: 40px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s;
+    }
+    .seg-btn.active {
+      background: var(--blue-soft);
+      color: var(--text);
+    }
+    .seg-btn.active svg { color: var(--blue); }
+
+    /* Summary Card (J'ai pris / J'ai donné / Rapports) */
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .sum-col { min-width: 0; flex: 1; }
+    .sum-label { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+    .sum-val {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+    .sum-val:last-child { margin-bottom: 0; }
+    .sum-val.green { color: var(--green); }
+    .sum-val.red { color: var(--red); }
+    .sum-val.blue { color: var(--blue); }
+    .reports-btn {
+      border: 0;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+      padding: 4px;
+    }
+    .reports-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Section title + Search row */
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--blue);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-title span.count { color: var(--muted); font-weight: 600; }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .search-box {
+      flex: 1;
+      position: relative;
+      min-width: 0;
+    }
+    .search-box svg {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      inset-inline-start: 12px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding-inline-start: 38px;
+      padding-inline-end: 12px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(27,133,243,0.12); }
+    .tool-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .tool-btn.has-filter::after {
+      content: "";
+      position: absolute;
+      top: 7px;
+      inset-inline-end: 7px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    /* Filter chips bar (collapsible) */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .chip {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .chip.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    /* Contact list */
+    .list-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .contact-row {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: start;
+      transition: background 0.12s;
+    }
+    .contact-row:last-child { border-bottom: 0; }
+    .contact-row:active { background: var(--surface-soft); }
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--blue-soft);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .row-main { flex: 1; min-width: 0; }
+    .row-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .row-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .row-right { text-align: end; flex-shrink: 0; }
+    .row-amt { font-size: 15px; font-weight: 800; }
+    .row-amt.green { color: var(--green); }
+    .row-amt.red { color: var(--red); }
+    .row-amt.muted { color: var(--muted); }
+    .row-tag { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+    .badge-late {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      flex-shrink: 0;
+    }
+
+    /* Empty state */
+    .empty {
+      padding: 36px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .empty strong { display: block; color: var(--text); font-size: 14.5px; margin-bottom: 4px; }
+
+    /* Floating Action Pill */
+    .fab {
+      position: fixed;
+      bottom: 76px;
+      inset-inline-end: max(16px, calc((100vw - 540px) / 2 + 16px));
+      z-index: 25;
+      height: 48px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-fab);
+      transition: transform 0.12s, background 0.15s;
+    }
+    .fab:hover { background: var(--blue-dark); }
+    .fab:active { transform: scale(0.96); }
+
+    /* Bottom Navigation (3 tabs) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      z-index: 24;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 7px 6px max(8px, env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 0;
+    }
+    .nav-btn.active { color: var(--blue); font-weight: 700; }
+
+    /* Detail view */
+    .detail-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .detail-bal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .bal-net {
+      font-size: 28px;
+      font-weight: 900;
+      margin: 2px 0 8px;
+    }
+    .bal-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .action-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .big-btn {
+      height: 50px;
+      border: 0;
+      border-radius: 14px;
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: var(--shadow);
+    }
+    .big-btn.red { background: var(--red); }
+    .big-btn.green { background: var(--green); }
+    .big-btn.blue { background: var(--blue); }
+    .big-btn:active { transform: scale(0.98); }
+
+    .quick-comm {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .comm-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .comm-btn.wa svg { color: var(--green); }
+
+    .tx-row {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tx-row:last-child { border-bottom: 0; }
+    .tx-note { font-size: 13.5px; font-weight: 700; }
+    .tx-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .tx-link {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--blue);
+    }
+    .tx-link.del { color: var(--red); }
+
+    /* Cards in Profile / Reports / Caisse */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .card h3 { margin: 0 0 10px; font-size: 14.5px; font-weight: 800; }
+    .field { display: block; margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--blue);
+      background: var(--surface);
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-soft {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-soft.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-soft.danger { background: var(--red-soft); border-color: #fecaca; color: var(--red); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-box .k-lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-box .k-val { font-size: 18px; font-weight: 900; margin-top: 2px; }
+
+    /* Bar chart */
+    .chart-wrap { width: 100%; overflow-x: auto; }
+    .bar-legend { display: flex; gap: 12px; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; vertical-align: middle; margin-inline-end: 5px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(16, 32, 51, 0.45);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 16px max(18px, env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.16);
+    }
+    @media (min-width: 600px) {
+      .modal-sheet { border-radius: 20px; }
+    }
+    .modal-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .modal-hdr h3 { margin: 0; font-size: 16px; font-weight: 800; }
+    .close-x {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--surface-soft);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Numeric keypad */
+    .amt-display {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .amt-display.red { border-color: #fecaca; background: var(--red-soft); }
+    .amt-display.green { border-color: #bbf7d0; background: var(--green-soft); }
+    .amt-display input {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      font-size: 28px;
+      font-weight: 900;
+      outline: none;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin: 10px 0;
+      direction: ltr;
+    }
+    .key-btn {
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .key-btn:active { background: var(--blue-soft); transform: scale(0.96); }
+    .quick-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .quick-row::-webkit-scrollbar { display: none; }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      pointer-events: none;
+      width: calc(100% - 32px);
+      max-width: 360px;
+    }
+    .toast {
+      background: #102033;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    }
+    .toast.error { background: var(--red); }
+
+    /* PIN overlay */
+    .pin-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .pin-dots { display: flex; gap: 14px; margin: 16px 0 22px; }
+    .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--border); background: transparent; }
+    .pin-dot.filled { background: var(--blue); border-color: var(--blue); }
+    .pin-dot.err { background: var(--red); border-color: var(--red); }
+
+    /* Print */
+    .print-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .print-table th, .print-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: start;
+    }
+    .print-table th:nth-child(3), .print-table td:nth-child(3),
+    .print-table th:nth-child(4), .print-table td:nth-child(4) { text-align: end; }
+    /* Profile menu (Konnash style) */
+    .profile-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 4px 18px;
+    }
+    .profile-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--blue);
+      margin: 0;
+    }
+    .invite-btn {
+      border: 0;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .invite-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      color: var(--blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .menu-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .menu-row {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: start;
+      transition: background 0.12s;
+    }
+    .menu-row:last-child { border-bottom: 0; }
+    .menu-row:active { background: var(--surface-soft); }
+    .menu-ico {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      color: var(--blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .menu-lbl {
+      flex: 1;
+      min-width: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .menu-sub { font-size: 11.5px; color: var(--muted); font-weight: 500; margin-top: 1px; }
+    .menu-badge {
+      min-width: 24px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .menu-chev { color: var(--blue); flex-shrink: 0; }
+    .profile-footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 28px;
+      line-height: 1.75;
+    }
+    .profile-footer a, .profile-footer button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      text-decoration: underline;
+      font-size: 11.5px;
+      padding: 0 4px;
+    }
+
+    /* Carnet Caisse onboarding */
+    .onboard-wrap {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 26px 18px 22px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .onboard-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--blue);
+      line-height: 1.3;
+      margin: 0 0 18px;
+    }
+    .onboard-checks {
+      text-align: start;
+      max-width: 340px;
+      margin: 18px auto 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .onboard-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .onboard-check svg { color: var(--green); flex-shrink: 0; margin-top: 2px; }
+    .onboard-cta {
+      width: 100%;
+      height: 48px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .onboard-cta:active { background: #d6eaff; }
+
+    .cat-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    /* Digital business card */
+    .biz-card {
+      background: linear-gradient(135deg, #1b85f3 0%, #0f62c9 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 10px 26px rgba(27, 133, 243, 0.28);
+      margin-bottom: 14px;
+    }
+    .biz-card .biz-cat {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.2);
+      margin-bottom: 8px;
+    }
+    .biz-card .biz-name { font-size: 20px; font-weight: 900; margin: 0 0 6px; }
+    .biz-card .biz-line { font-size: 13px; opacity: 0.94; margin: 3px 0; }
+
+    @media print {
+      body { background: #fff !important; }
+      body * { visibility: hidden !important; }
+      #print-area, #print-area * { visibility: visible !important; }
+      #print-area {
+        position: fixed !important;
+        inset: 0 !important;
+        background: #fff !important;
+        padding: 20px !important;
+        z-index: 9999 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div id="nojs-notice" class="nojs-banner">
+      Aperçu statique détecté : cette fenêtre bloque JavaScript sur téléphone. Pour utiliser l’application interactive (ajouter des clients, calculer les soldes, WhatsApp, PDF), appuyez sur <strong>⋮</strong> → <strong>Ouvrir dans le navigateur / Télécharger</strong> et ouvrez le fichier dans Chrome ou Safari.
+    </div>
+
+    <header class="header">
+      <div class="hdr-left">
+        <div class="hdr-book">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </div>
+        <div class="hdr-title-wrap">
+          <div id="hdr-title" class="hdr-title">+213540448838</div>
+          <div id="hdr-sub" class="hdr-sub">Krédi+ · Carnet Crédit</div>
+        </div>
+      </div>
+      <div class="hdr-actions">
+        <button id="btn-lang" class="icon-btn" type="button" title="Langue">ع</button>
+        <button id="btn-privacy" class="icon-btn" type="button" title="Masquer les montants"></button>
+        <button id="btn-help" class="icon-btn" type="button" title="Aide &amp; installation">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" class="content"></main>
+
+    <button id="fab-btn" class="fab hidden" type="button"></button>
+
+    <nav id="bottom-nav" class="bottom-nav"></nav>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-wrap"></div>
+  <div id="pin-overlay" class="pin-overlay hidden"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Remove no-JS warning as soon as JS executes
+      const noJs = document.getElementById('nojs-notice');
+      if (noJs) noJs.remove();
+
+      const STORE_KEY = 'kredi_kounach_v1';
+      const FREE_LIMIT = 25;
+      const PRO_CODE = 'KREDI-PRO';
+
+      const todayISO = () => new Date().toISOString().slice(0, 10);
+      const agoISO = (d) => { const x = new Date(); x.setDate(x.getDate() - d); return x.toISOString().slice(0, 10); };
+      const uid = (p) => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+
+      const I18N = {
+        fr: {
+          navCredit: 'Carnet Crédit',
+          navCash: 'Carnet Caisse',
+          navProfile: 'Profil',
+          clientsTab: 'CLIENTS',
+          suppliersTab: 'FOURNISSEURS',
+          clientsTitle: 'Clients',
+          suppliersTitle: 'Fournisseurs',
+          took: "J'ai pris",
+          gave: "J'ai donné",
+          reports: 'Rapports',
+          search: 'Recherche',
+          addClient: 'Ajouter client',
+          addSupplier: 'Ajouter fournisseur',
+          addCash: 'Entrée / Sortie',
+          settled: 'Soldé',
+          late: '+30j',
+          filtersAll: 'Tous',
+          filtersDebt: 'En cours',
+          filtersSettled: 'Soldés',
+          filtersLate: 'Retard +30j',
+          sortBal: 'Plus grand',
+          sortRecent: 'Plus récent',
+          sortName: 'Nom A-Z',
+          daysAgo: (d) => d === 0 ? "Aujourd'hui" : d === 1 ? 'Hier' : `Il y a ${d} jours`,
+          noItems: 'Aucun contact trouvé',
+          noItemsSub: 'Appuyez sur le bouton bleu ci-dessous pour en ajouter.',
+          back: 'Retour',
+          edit: 'Modifier',
+          del: 'Supprimer',
+          cancel: 'Annuler',
+          save: 'Enregistrer',
+          close: 'Fermer',
+          fullPay: 'Tout solder',
+          whatsapp: 'WhatsApp',
+          sms: 'SMS',
+          copy: 'Copier',
+          call: 'Appeler',
+          pdf: 'PDF',
+          balanceClient: 'Solde restant dû',
+          balanceSupplier: 'À payer au fournisseur',
+          history: 'Historique',
+          noTx: 'Aucune opération enregistrée.',
+          running: 'Solde',
+          noteOpt: 'Note (ex : pain, facture, acompte)',
+          date: 'Date',
+          name: 'Nom complet',
+          phone: 'Téléphone',
+          note: 'Note',
+          limit: 'Plafond crédit (0 = illimité)',
+          confirmDelContact: 'Supprimer ce contact et tout son historique ?',
+          confirmDelTx: 'Supprimer cette opération ?',
+          cashIn: 'Entrée caisse',
+          cashOut: 'Sortie caisse',
+          cashNet: 'Solde caisse',
+          periodToday: "Aujourd'hui",
+          periodWeek: '7 jours',
+          periodMonth: '30 jours',
+          periodAll: 'Tout',
+          noCash: 'Aucun mouvement de caisse sur cette période.',
+          reportsTitle: 'Rapports & Statistiques',
+          recovery: 'Recouvrement',
+          topDebtors: 'Plus gros soldes clients',
+          overdueAlerts: 'Alertes retards (+30 jours)',
+          noOverdue: 'Aucun retard de plus de 30 jours.',
+          remind: 'Rappeler',
+          chart7: 'Crédits donnés vs encaissés (7 jours)',
+          profileTitle: 'Profil & Paramètres',
+          shopInfo: 'Boutique',
+          shopName: 'Nom du commerce',
+          shopPhone: 'Téléphone affiché',
+          currency: 'Devise',
+          language: 'Langue',
+          templates: 'Messages de rappel',
+          vars: 'Variables : {nom}, {montant}, {devise}, {boutique}',
+          tmplFr: 'Modèle français',
+          tmplAr: 'Modèle arabe',
+          pinTitle: 'Verrouillage code PIN (4 chiffres)',
+          pinOn: 'Actif',
+          pinOff: 'Désactivé',
+          pinEnable: 'Activer PIN',
+          pinLock: 'Verrouiller',
+          pinDisable: 'Désactiver',
+          pinPrompt: 'Entrez votre code PIN',
+          pinSetPrompt: 'Choisissez un code PIN à 4 chiffres',
+          pinWrong: 'Code incorrect',
+          backupTitle: 'Sauvegarde hors-ligne',
+          exportJson: 'Exporter JSON',
+          importJson: 'Importer JSON',
+          resetDemo: 'Données démo',
+          wipeAll: 'Tout effacer',
+          wipeConfirm: 'Effacer définitivement toutes vos données ?',
+          planTitle: 'Abonnement Krédi+',
+          planFree: 'Gratuit',
+          planPro: 'Pro',
+          planUsed: (n) => `${n} / ${FREE_LIMIT} clients utilisés`,
+          planProDesc: 'Clients illimités et relevés PDF sans filigrane actifs.',
+          upgrade: 'Passer en Pro',
+          proModalTitle: 'Krédi+ Pro',
+          proSub: 'Gérez votre commerce sans limite.',
+          proCodeLabel: 'Code d’activation (test : KREDI-PRO)',
+          activate: 'Activer',
+          invalidCode: 'Code invalide (essayez KREDI-PRO).',
+          proActivated: 'Plan Pro activé !',
+          printPdf: 'Imprimer / PDF',
+          copyTxt: 'Copier texte',
+          dlTxt: 'Télécharger .txt',
+          statementTitle: 'Relevé',
+          allListTitle: 'État récapitulatif',
+          copied: 'Copié !',
+          saved: 'Enregistré',
+          deleted: 'Supprimé',
+          helpTitle: 'Installer sur votre téléphone',
+          helpSteps: [
+            'Ouvrez ce fichier dans Chrome (Android) ou Safari (iPhone).',
+            'Touchez le menu du navigateur (⋮ ou Partager) puis « Ajouter à l’écran d’accueil ».',
+            'Vos données restent enregistrées hors-ligne sur votre téléphone. Exportez une sauvegarde JSON régulièrement dans Profil.',
+          ],
+          notesClientDebt: ['Pain & lait', 'Épicerie', 'Recharge', 'Boissons'],
+          notesClientPay: ['Acompte', 'Règlement', 'Espèces', 'Solde'],
+          notesSupDebt: ['Livraison', 'Facture', 'Stock', 'Commande'],
+          notesSupPay: ['Acompte', 'Espèces', 'Virement', 'Solde facture'],
+          notesCashIn: ['Vente journée', 'Encaissement', 'Remboursement'],
+          notesCashOut: ['Loyer', 'Électricité', 'Achat stock', 'Transport'],
+          invalidAmt: 'Entrez un montant supérieur à 0.',
+          nameReq: 'Le nom est obligatoire.',
+          noPhone: 'Aucun téléphone enregistré.',
+          watermark: 'Krédi+ (version gratuite)',
+          cashOnboardTitle: 'Enregistrez vos mouvements de trésorerie en toute simplicité',
+          cashOnboardItems: [
+            'Suivez vos entrées et sorties d’argent',
+            'Attribuez une catégorie à chaque mouvement',
+            'Générez des rapports détaillés de trésorerie',
+          ],
+          continueBtn: 'CONTINUER',
+          cashCategory: 'Catégorie',
+          cashCats: ['Ventes', 'Achat stock', 'Loyer', 'Charges', 'Transport', 'Remboursement', 'Autre'],
+          cashReport: 'Rapport PDF',
+          inviteFriends: 'Invitez vos amis',
+          inviteMsg: 'J’utilise Krédi+ pour gérer mon carnet de crédit clients, fournisseurs et caisse hors-ligne !',
+          bizCard: 'Carte de visite',
+          bizCategory: 'Activité',
+          bizAddress: 'Adresse',
+          bizHours: 'Horaires',
+          shareWa: 'Partager WhatsApp',
+          invAndStaff: 'Inventaire et Personnel',
+          stockTitle: 'Stock rapide',
+          staffTitle: 'Personnel',
+          staffProNote: 'Gestion multi-employés avec rôles (disponible avec la version cloud Pro).',
+          addItem: 'Ajouter un article',
+          itemName: 'Article',
+          itemPrice: 'Prix',
+          itemQty: 'Qté',
+          config: 'Configuration',
+          backup: 'Sauvegarde',
+          backupSynced: 'Sauvegarde locale active',
+          contactUs: 'Contactez nous',
+          contactMsg: 'Besoin d’aide ou envie de proposer une amélioration pour Krédi+ ? Contactez notre équipe ou envoyez-nous un message.',
+          about: 'À propos de Krédi+',
+          version: 'Version 1.0.0',
+          terms: "Conditions d'utilisation",
+          privacy: 'Politique de confidentialité',
+          termsBody: 'Krédi+ est un outil de suivi local hors-ligne. Vous restez seul propriétaire et responsable des données saisies sur votre appareil.',
+          privacyBody: 'Toutes vos données (clients, fournisseurs, caisse, stock) restent stockées uniquement sur votre appareil. Aucune donnée n’est envoyée à un serveur tiers.',
+          proTag: 'Pro',
+          openSettingsHint: 'Boutique, devise, langue, rappels & PIN',
+        },
+        ar: {
+          navCredit: 'كراس الكريدي',
+          navCash: 'كراس الصندوق',
+          navProfile: 'الحساب',
+          clientsTab: 'الزبائن',
+          suppliersTab: 'الموردون',
+          clientsTitle: 'الزبائن',
+          suppliersTitle: 'الموردون',
+          took: 'أخذت',
+          gave: 'أعطيت',
+          reports: 'التقارير',
+          search: 'بحث',
+          addClient: 'إضافة زبون',
+          addSupplier: 'إضافة مورد',
+          addCash: 'دخل / خرج',
+          settled: 'مسدّد',
+          late: '+30ي',
+          filtersAll: 'الكل',
+          filtersDebt: 'جارية',
+          filtersSettled: 'مسدّدة',
+          filtersLate: 'متأخر +30ي',
+          sortBal: 'الأعلى',
+          sortRecent: 'الأحدث',
+          sortName: 'الاسم أ-ي',
+          daysAgo: (d) => d === 0 ? 'اليوم' : d === 1 ? 'أمس' : `منذ ${d} يوم`,
+          noItems: 'لا يوجد حساب',
+          noItemsSub: 'اضغط على الزر الأزرق بالأسفل للإضافة.',
+          back: 'رجوع',
+          edit: 'تعديل',
+          del: 'حذف',
+          cancel: 'إلغاء',
+          save: 'حفظ',
+          close: 'إغلاق',
+          fullPay: 'تسديد الكل',
+          whatsapp: 'واتساب',
+          sms: 'رسالة',
+          copy: 'نسخ',
+          call: 'اتصال',
+          pdf: 'PDF',
+          balanceClient: 'المبلغ المستحق',
+          balanceSupplier: 'المستحق للمورد',
+          history: 'السجل',
+          noTx: 'لا توجد عمليات بعد.',
+          running: 'الرصيد',
+          noteOpt: 'ملاحظة (خبز، فاتورة، تسبقة)',
+          date: 'التاريخ',
+          name: 'الاسم الكامل',
+          phone: 'الهاتف',
+          note: 'ملاحظة',
+          limit: 'سقف الدين (0 = مفتوح)',
+          confirmDelContact: 'حذف هذا الحساب وكل سجله؟',
+          confirmDelTx: 'حذف هذه العملية؟',
+          cashIn: 'دخل للصندوق',
+          cashOut: 'خرج من الصندوق',
+          cashNet: 'رصيد الصندوق',
+          periodToday: 'اليوم',
+          periodWeek: '7 أيام',
+          periodMonth: '30 يوماً',
+          periodAll: 'الكل',
+          noCash: 'لا توجد حركات صندوق في هذه الفترة.',
+          reportsTitle: 'التقارير والإحصائيات',
+          recovery: 'نسبة التحصيل',
+          topDebtors: 'أعلى ديون الزبائن',
+          overdueAlerts: 'تنبيهات التأخر (+30 يوماً)',
+          noOverdue: 'لا توجد ديون متأخرة.',
+          remind: 'تذكير',
+          chart7: 'الدين المعطى مقابل المقبوض (7 أيام)',
+          profileTitle: 'الحساب والإعدادات',
+          shopInfo: 'المحل',
+          shopName: 'اسم المحل',
+          shopPhone: 'رقم الهاتف',
+          currency: 'العملة',
+          language: 'اللغة',
+          templates: 'رسائل التذكير',
+          vars: 'المتغيرات: {nom}، {montant}، {devise}، {boutique}',
+          tmplFr: 'رسالة فرنسية',
+          tmplAr: 'رسالة عربية',
+          pinTitle: 'قفل برمز PIN (4 أرقام)',
+          pinOn: 'مفعّل',
+          pinOff: 'معطّل',
+          pinEnable: 'تفعيل PIN',
+          pinLock: 'قفل',
+          pinDisable: 'تعطيل',
+          pinPrompt: 'أدخل رمز PIN',
+          pinSetPrompt: 'اختر رمز PIN من 4 أرقام',
+          pinWrong: 'رمز خاطئ',
+          backupTitle: 'النسخ الاحتياطي',
+          exportJson: 'تصدير JSON',
+          importJson: 'استيراد JSON',
+          resetDemo: 'بيانات التجربة',
+          wipeAll: 'مسح الكل',
+          wipeConfirm: 'مسح جميع البيانات نهائياً؟',
+          planTitle: 'اشتراك Krédi+',
+          planFree: 'مجاني',
+          planPro: 'Pro',
+          planUsed: (n) => `${n} / ${FREE_LIMIT} زبون مستخدم`,
+          planProDesc: 'زبائن غير محدودين وكشوف PDF بدون علامة مائية.',
+          upgrade: 'الترقية إلى Pro',
+          proModalTitle: 'Krédi+ Pro',
+          proSub: 'أدر محلك بدون حدود.',
+          proCodeLabel: 'رمز التفعيل (تجربة: KREDI-PRO)',
+          activate: 'تفعيل',
+          invalidCode: 'رمز غير صحيح (جرّب KREDI-PRO).',
+          proActivated: 'تم تفعيل Pro!',
+          printPdf: 'طباعة / PDF',
+          copyTxt: 'نسخ النص',
+          dlTxt: 'تحميل .txt',
+          statementTitle: 'كشف حساب',
+          allListTitle: 'ملخص الحسابات',
+          copied: 'تم النسخ!',
+          saved: 'تم الحفظ',
+          deleted: 'تم الحذف',
+          helpTitle: 'تثبيت التطبيق على الهاتف',
+          helpSteps: [
+            'افتح هذا الملف في متصفح Chrome أو Safari.',
+            'اضغط على قائمة المتصفح ثم «إضافة إلى الشاشة الرئيسية».',
+            'تبقى بياناتك محفوظة بدون إنترنت، ويُنصح بتصدير نسخة JSON من صفحة الحساب.',
+          ],
+          notesClientDebt: ['خبز وحليب', 'مواد غذائية', 'رصيد هاتف', 'مشروبات'],
+          notesClientPay: ['تسبقة', 'تسديد', 'نقداً', 'تسديد كامل'],
+          notesSupDebt: ['توصيل', 'فاتورة', 'سلعة', 'طلبية'],
+          notesSupPay: ['تسبقة', 'نقداً', 'تحويل', 'تسديد فاتورة'],
+          notesCashIn: ['مبيعات اليوم', 'قبض', 'استرجاع'],
+          notesCashOut: ['كراء', 'كهرباء', 'شراء سلعة', 'نقل'],
+          invalidAmt: 'أدخل مبلغاً أكبر من 0.',
+          nameReq: 'الاسم مطلوب.',
+          noPhone: 'لا يوجد هاتف مسجل.',
+          watermark: 'Krédi+ (النسخة المجانية)',
+          cashOnboardTitle: 'سجّل حركات الصندوق والسيولة بكل سهولة',
+          cashOnboardItems: [
+            'تتبع جميع مداخيل ومصاريف محلك',
+            'أضف فئة لكل حركة مالية',
+            'أنشئ تقارير مفصلة للصندوق (PDF)',
+          ],
+          continueBtn: 'متابعة',
+          cashCategory: 'الفئة',
+          cashCats: ['مبيعات', 'شراء سلعة', 'كراء', 'مصاريف', 'نقل', 'تسديد', 'أخرى'],
+          cashReport: 'تقرير PDF',
+          inviteFriends: 'ادعُ أصدقاءك',
+          inviteMsg: 'أستخدم تطبيق Krédi+ لإدارة كراس الكريدي والموردين والصندوق بدون إنترنت!',
+          bizCard: 'بطاقة المحل',
+          bizCategory: 'النشاط',
+          bizAddress: 'العنوان',
+          bizHours: 'أوقات العمل',
+          shareWa: 'مشاركة واتساب',
+          invAndStaff: 'المخزون والعمال',
+          stockTitle: 'مخزون سريع',
+          staffTitle: 'العمال',
+          staffProNote: 'إدارة عدة عمال وصلاحياتهم (متوفرة في نسخة Pro السحابية).',
+          addItem: 'إضافة منتج',
+          itemName: 'المنتج',
+          itemPrice: 'السعر',
+          itemQty: 'الكمية',
+          config: 'الإعدادات',
+          backup: 'النسخ الاحتياطي',
+          backupSynced: 'الحفظ المحلي مفعّل',
+          contactUs: 'تواصل معنا',
+          contactMsg: 'هل تحتاج مساعدة أو لديك اقتراح لتطوير Krédi+؟ تواصل معنا مباشرة.',
+          about: 'حول Krédi+',
+          version: 'الإصدار 1.0.0',
+          terms: 'شروط الاستخدام',
+          privacy: 'سياسة الخصوصية',
+          termsBody: 'Krédi+ أداة تتبع محلية بدون إنترنت. تبقى أنت المالك والمسؤول الوحيد عن البيانات المسجلة على جهازك.',
+          privacyBody: 'جميع بياناتك (الزبائن، الموردون، الصندوق، المخزون) محفوظة فقط على جهازك ولا تُرسل لأي خادم خارجي.',
+          proTag: 'Pro',
+          openSettingsHint: 'المحل، العملة، اللغة، التذكير ورمز PIN',
+        },
+      };
+
+      function demoState() {
+        return {
+          settings: {
+            shopName: 'Épicerie El Baraka',
+            shopPhone: '+213550123456',
+            shopCategory: 'Alimentation générale',
+            shopAddress: 'Rue Didouche Mourad, Alger',
+            shopHours: '07:00 – 22:00',
+            currency: 'DA',
+            lang: 'fr',
+            hideAmounts: false,
+            cashOnboarded: false,
+            templateFr: 'Bonjour {nom}, rappel amical de {boutique} : votre solde est de {montant} {devise}. Merci !',
+            templateAr: 'السلام عليكم {nom}، تذكير لطيف من {boutique}: الرصيد المتبقي هو {montant} {devise}. شكراً لكم!',
+            pinEnabled: false,
+            pin: '',
+            plan: 'free',
+          },
+          contacts: [
+            { id: 'c1', type: 'client', name: 'Karim Benali', phone: '0551234567', note: 'Voisin', limit: 10000 },
+            { id: 'c2', type: 'client', name: 'Nadia Mansouri', phone: '0662345678', note: 'Fidèle', limit: 5000 },
+            { id: 'c3', type: 'client', name: 'Youssef Khelifi', phone: '0773456789', note: 'Atelier', limit: 15000 },
+            { id: 'c4', type: 'client', name: 'Samira Haddad', phone: '0559876543', note: 'Fin de mois', limit: 8000 },
+            { id: 'c5', type: 'client', name: 'Omar Boudiaf', phone: '0668765432', note: 'Café', limit: 12000 },
+            { id: 's1', type: 'supplier', name: 'Agence Sinal Tizi', phone: '0554001122', note: 'Boissons', limit: 0 },
+            { id: 's2', type: 'supplier', name: 'Laiterie des Plaines', phone: '0661223344', note: 'Lait frais', limit: 0 },
+            { id: 's3', type: 'supplier', name: 'Minoterie Atlas', phone: '0772334455', note: 'Farine & semoule', limit: 0 },
+          ],
+          txs: [
+            { id: 't1', contactId: 'c1', kind: 'gave', amount: 4500, note: 'Épicerie & huile', date: agoISO(4) },
+            { id: 't2', contactId: 'c1', kind: 'took', amount: 1500, note: 'Acompte espèces', date: todayISO() },
+            { id: 't3', contactId: 'c2', kind: 'gave', amount: 2400, note: 'Courses semaine', date: agoISO(5) },
+            { id: 't4', contactId: 'c2', kind: 'took', amount: 2400, note: 'Soldé', date: agoISO(1) },
+            { id: 't5', contactId: 'c3', kind: 'gave', amount: 16200, note: 'Colis boissons', date: agoISO(38) },
+            { id: 't6', contactId: 'c3', kind: 'took', amount: 1000, note: 'Acompte', date: agoISO(34) },
+            { id: 't7', contactId: 'c4', kind: 'gave', amount: 5800, note: 'Produits entretien', date: agoISO(2) },
+            { id: 't8', contactId: 'c5', kind: 'gave', amount: 5400, note: 'Café & gobelets', date: agoISO(41) },
+            { id: 't9', contactId: 's1', kind: 'took', amount: 225000, note: 'Facture livraison', date: agoISO(5) },
+            { id: 't10', contactId: 's2', kind: 'took', amount: 140000, note: 'Livraison semaine', date: agoISO(5) },
+            { id: 't11', contactId: 's3', kind: 'took', amount: 300000, note: 'Sacs semoule', date: agoISO(18) },
+            { id: 't12', contactId: 's3', kind: 'gave', amount: 120000, note: 'Acompte virement', date: agoISO(2) },
+          ],
+          cash: [
+            { id: 'k1', kind: 'in', amount: 18500, category: 'Ventes', note: 'Vente journée', date: todayISO() },
+            { id: 'k2', kind: 'out', amount: 3200, category: 'Charges', note: 'Électricité / divers', date: todayISO() },
+            { id: 'k3', kind: 'in', amount: 24000, category: 'Ventes', note: 'Vente hier', date: agoISO(1) },
+            { id: 'k4', kind: 'out', amount: 15000, category: 'Achat stock', note: 'Achat stock pain', date: agoISO(1) },
+          ],
+          inventory: [
+            { id: 'p1', name: 'Huile 5L', price: 650, qty: 18 },
+            { id: 'p2', name: 'Semoule 25kg', price: 1200, qty: 9 },
+            { id: 'p3', name: 'Café 250g', price: 280, qty: 24 },
+          ],
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORE_KEY);
+          if (!raw) return demoState();
+          const p = JSON.parse(raw);
+          if (!p || !p.settings || !Array.isArray(p.contacts)) return demoState();
+          return {
+            settings: { ...demoState().settings, ...p.settings },
+            contacts: p.contacts,
+            txs: p.txs || [],
+            cash: p.cash || [],
+            inventory: Array.isArray(p.inventory) ? p.inventory : demoState().inventory,
+          };
+        } catch (e) {
+          return demoState();
+        }
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      let state = loadState();
+      let ui = {
+        nav: 'credit', // credit | cash | profile
+        type: 'client', // client | supplier
+        contactId: null,
+        search: '',
+        showFilters: false,
+        filter: 'all', // all | debt | settled | late
+        sort: 'recent', // bal | recent | name
+        cashPeriod: 'month',
+        locked: Boolean(state.settings.pinEnabled && state.settings.pin),
+        pinBuf: '',
+        pinErr: false,
+      };
+
+      const tr = () => I18N[state.settings.lang] || I18N.fr;
+      const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+      const fmtNum = (n) => Math.round((Number(n) || 0) * 100) / 100;
+      const fmtRaw = (n) => fmtNum(n).toLocaleString('fr-FR', { maximumFractionDigits: 2 }).replace(/\u202f/g, ' ');
+      const money = (n) => state.settings.hideAmounts ? `••••• ${esc(state.settings.currency)}` : `${fmtRaw(n)} ${esc(state.settings.currency)}`;
+      const fmtDate = (iso) => { if (!iso) return '—'; const p = iso.split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso; };
+      const daysSince = (iso) => iso ? Math.max(0, Math.round((new Date(todayISO()+'T00:00:00') - new Date(iso+'T00:00:00')) / 86400000)) : 0;
+
+      function statsFor(contactId) {
+        const c = state.contacts.find((x) => x.id === contactId);
+        const list = state.txs.filter((x) => x.contactId === contactId).sort((a,b) => a.date.localeCompare(b.date));
+        let took = 0, gave = 0, lastDate = null, lastSettle = null;
+        list.forEach((x) => {
+          const amt = Number(x.amount) || 0;
+          if (x.kind === 'took') took += amt;
+          else gave += amt;
+          if (!lastDate || x.date > lastDate) lastDate = x.date;
+          if (c && c.type === 'client' && x.kind === 'took') lastSettle = x.date;
+          if (c && c.type === 'supplier' && x.kind === 'gave') lastSettle = x.date;
+        });
+        // Positive net: for client => client owes me (gave - took); for supplier => I owe supplier (took - gave)
+        const net = c && c.type === 'supplier' ? fmtNum(took - gave) : fmtNum(gave - took);
+        const ref = lastSettle || (list[0] ? list[0].date : null);
+        const days = net > 0 && ref ? daysSince(ref) : 0;
+        return { took: fmtNum(took), gave: fmtNum(gave), net, lastDate, days, late: net > 0 && days >= 30, count: list.length };
+      }
+
+      function toast(msg, kind = 'ok') {
+        const w = document.getElementById('toast-root');
+        const el = document.createElement('div');
+        el.className = 'toast' + (kind === 'error' ? ' error' : '');
+        el.textContent = msg;
+        w.appendChild(el);
+        setTimeout(() => el.remove(), 2200);
+      }
+
+      function reminderMsg(c, amount) {
+        const tpl = state.settings.lang === 'ar' ? state.settings.templateAr : state.settings.templateFr;
+        return tpl
+          .replace(/\{nom\}/g, c.name)
+          .replace(/\{montant\}/g, fmtRaw(Math.max(0, amount)))
+          .replace(/\{devise\}/g, state.settings.currency)
+          .replace(/\{boutique\}/g, state.settings.shopName || 'Krédi+');
+      }
+
+      function waNumber(phone) {
+        const d = String(phone || '').replace(/[^\d+]/g, '');
+        if (!d) return '';
+        if (d.startsWith('+')) return d.slice(1);
+        if (d.startsWith('00')) return d.slice(2);
+        if (d.length === 10 && d.startsWith('0')) return '213' + d.slice(1);
+        return d;
+      }
+
+      function renderHeader() {
+        const t = tr();
+        document.documentElement.lang = state.settings.lang;
+        document.documentElement.dir = state.settings.lang === 'ar' ? 'rtl' : 'ltr';
+        const hdr = document.querySelector('.header');
+        if (hdr) hdr.classList.toggle('hidden', ui.nav === 'profile');
+        document.getElementById('hdr-title').textContent = state.settings.shopPhone || state.settings.shopName;
+        document.getElementById('hdr-sub').textContent = `${state.settings.shopName} · ${ui.nav === 'cash' ? t.navCash : t.navCredit}`;
+        document.getElementById('btn-lang').textContent = state.settings.lang === 'fr' ? 'عربي' : 'FR';
+        document.getElementById('btn-privacy').innerHTML = state.settings.hideAmounts
+          ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
+          : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+      }
+
+      function renderNav() {
+        const t = tr();
+        const items = [
+          { id: 'credit', lbl: t.navCredit, ico: `<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>` },
+          { id: 'cash', lbl: t.navCash, ico: `<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>` },
+          { id: 'profile', lbl: t.navProfile, ico: `<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>` },
+        ];
+        document.getElementById('bottom-nav').innerHTML = items.map((i) => `
+          <button type="button" class="nav-btn ${ui.nav === i.id ? 'active' : ''}" data-nav="${i.id}">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${ui.nav === i.id ? '2.3' : '1.9'}" stroke-linecap="round" stroke-linejoin="round">${i.ico}</svg>
+            <span>${i.lbl}</span>
+          </button>
+        `).join('');
+
+        const fab = document.getElementById('fab-btn');
+        if (ui.nav === 'credit' && !ui.contactId) {
+          fab.classList.remove('hidden');
+          fab.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg><span>${ui.type === 'client' ? t.addClient : t.addSupplier}</span>`;
+          fab.dataset.action = 'add-contact';
+        } else if (ui.nav === 'cash' && state.settings.cashOnboarded) {
+          fab.classList.remove('hidden');
+          fab.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>${t.addCash}</span>`;
+          fab.dataset.action = 'add-cash';
+        } else {
+          fab.classList.add('hidden');
+        }
+      }
+
+      function renderCreditList() {
+        const t = tr();
+        const type = ui.type;
+        const contacts = state.contacts.filter((c) => c.type === type);
+        let sumTook = 0, sumGave = 0;
+        contacts.forEach((c) => {
+          const s = statsFor(c.id);
+          if (type === 'client') {
+            if (s.net > 0) sumGave += s.net;
+            else if (s.net < 0) sumTook += Math.abs(s.net);
+          } else {
+            if (s.net > 0) sumTook += s.net;
+            else if (s.net < 0) sumGave += Math.abs(s.net);
+          }
+        });
+
+        const q = ui.search.trim().toLowerCase();
+        let list = contacts.map((c) => ({ ...c, s: statsFor(c.id) }));
+        if (q) list = list.filter((c) => c.name.toLowerCase().includes(q) || (c.phone || '').includes(q));
+        if (ui.filter === 'debt') list = list.filter((c) => c.s.net > 0);
+        else if (ui.filter === 'settled') list = list.filter((c) => c.s.net <= 0);
+        else if (ui.filter === 'late') list = list.filter((c) => c.s.late);
+
+        if (ui.sort === 'bal') list.sort((a,b) => b.s.net - a.s.net);
+        else if (ui.sort === 'recent') list.sort((a,b) => (b.s.lastDate || '').localeCompare(a.s.lastDate || ''));
+        else list.sort((a,b) => a.name.localeCompare(b.name));
+
+        return `
+          <div class="segmented">
+            <button type="button" class="seg-btn ${type === 'client' ? 'active' : ''}" data-type="client">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>${t.clientsTab}</span>
+            </button>
+            <button type="button" class="seg-btn ${type === 'supplier' ? 'active' : ''}" data-type="supplier">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              <span>${t.suppliersTab}</span>
+            </button>
+          </div>
+
+          <div class="summary-card">
+            <div class="sum-col">
+              <div class="sum-label">${t.took}</div>
+              <div class="sum-val green tabular">${money(sumTook)}</div>
+              <div class="sum-label">${t.gave}</div>
+              <div class="sum-val red tabular">${money(sumGave)}</div>
+            </div>
+            <button type="button" class="reports-btn" data-action="open-reports">
+              <div class="reports-ico">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16v-3"/><path d="M12 16V8"/><path d="M16 16v-5"/></svg>
+              </div>
+              <span>${t.reports}</span>
+            </button>
+          </div>
+
+          <h2 class="section-title">${type === 'client' ? t.clientsTitle : t.suppliersTitle} <span class="count">(${contacts.length})</span></h2>
+
+          <div class="toolbar">
+            <div class="search-box">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="search-inp" class="search-input" type="search" value="${esc(ui.search)}" placeholder="${t.search}" />
+            </div>
+            <button type="button" class="tool-btn ${ui.filter !== 'all' ? 'has-filter' : ''}" data-action="toggle-filters" title="Filtres">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.2" fill="var(--surface-soft)"/><circle cx="15" cy="17" r="2.2" fill="var(--surface-soft)"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-action="print-summary" title="PDF">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><text x="12" y="17" text-anchor="middle" font-size="6.5" font-weight="800" fill="currentColor" stroke="none">PDF</text></svg>
+            </button>
+          </div>
+
+          ${ui.showFilters ? `
+            <div class="filter-bar">
+              ${[['all', t.filtersAll], ['debt', t.filtersDebt], ['settled', t.filtersSettled], ['late', t.filtersLate]].map(([id, lbl]) => `
+                <button type="button" class="chip ${ui.filter === id ? 'active' : ''}" data-filter="${id}">${lbl}</button>
+              `).join('')}
+              <select id="sort-sel" class="select" style="width:auto;height:30px;padding:0 10px;font-size:12px;">
+                <option value="recent" ${ui.sort==='recent'?'selected':''}>${t.sortRecent}</option>
+                <option value="bal" ${ui.sort==='bal'?'selected':''}>${t.sortBal}</option>
+                <option value="name" ${ui.sort==='name'?'selected':''}>${t.sortName}</option>
+              </select>
+            </div>
+          ` : ''}
+
+          <div class="list-card">
+            ${list.length === 0 ? `<div class="empty"><strong>${t.noItems}</strong>${t.noItemsSub}</div>` : list.map((c) => {
+              const s = c.s;
+              const isPos = s.net > 0;
+              const isNeg = s.net < 0;
+              const cls = !isPos && !isNeg ? 'muted' : (type === 'supplier' ? (isPos ? 'green' : 'red') : (isPos ? 'red' : 'green'));
+              const tag = !isPos && !isNeg ? t.settled : (type === 'supplier' ? (isPos ? t.took : t.gave) : (isPos ? t.gave : t.took));
+              const lastTxt = s.lastDate ? t.daysAgo(daysSince(s.lastDate)) : '—';
+              return `
+                <button type="button" class="contact-row" data-open-contact="${c.id}">
+                  <div class="avatar">${esc((c.name.trim()[0] || '?').toUpperCase())}</div>
+                  <div class="row-main">
+                    <div class="row-name"><span>${esc(c.name)}</span>${s.late ? `<span class="badge-late">${t.late}</span>` : ''}</div>
+                    <div class="row-sub">${lastTxt}${c.note ? ' · ' + esc(c.note) : ''}</div>
+                  </div>
+                  <div class="row-right">
+                    <div class="row-amt tabular ${cls}">${money(Math.abs(s.net))}</div>
+                    <div class="row-tag">${tag}</div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function renderDetail(c) {
+        const t = tr();
+        const s = statsFor(c.id);
+        const isSup = c.type === 'supplier';
+        const txs = state.txs.filter((x) => x.contactId === c.id).sort((a,b) => a.date.localeCompare(b.date));
+        let run = 0;
+        const rows = txs.map((x) => {
+          const amt = Number(x.amount) || 0;
+          if (isSup) run += x.kind === 'took' ? amt : -amt;
+          else run += x.kind === 'gave' ? amt : -amt;
+          return { ...x, run: fmtNum(run) };
+        }).reverse();
+
+        const netCls = s.net === 0 ? 'green' : (isSup ? (s.net > 0 ? 'green' : 'red') : (s.net > 0 ? 'red' : 'green'));
+
+        return `
+          <div class="detail-hdr">
+            <button type="button" class="btn-soft" data-action="back-list">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              <span>${t.back}</span>
+            </button>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="icon-btn" data-edit-contact="${c.id}" title="${t.edit}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+              </button>
+              <button type="button" class="icon-btn danger" data-del-contact="${c.id}" title="${t.del}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="detail-bal-card">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+              <div class="avatar">${esc((c.name[0]||'?').toUpperCase())}</div>
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:16px;font-weight:800;">${esc(c.name)}</div>
+                <div style="font-size:12px;color:var(--muted);">${esc(c.phone || t.noPhone)}${c.note ? ' · ' + esc(c.note) : ''}</div>
+              </div>
+              ${s.late ? `<span class="badge-late">${t.late}</span>` : ''}
+            </div>
+            <div class="sum-label">${s.net === 0 ? t.settled : (isSup ? t.balanceSupplier : t.balanceClient)}</div>
+            <div class="bal-net tabular" style="color:var(--${netCls});">${money(Math.abs(s.net))}</div>
+            <div class="bal-split">
+              <div><span style="color:var(--muted);">${t.took}:</span> <strong class="tabular" style="color:var(--green);">${money(s.took)}</strong></div>
+              <div style="text-align:end;"><span style="color:var(--muted);">${t.gave}:</span> <strong class="tabular" style="color:var(--red);">${money(s.gave)}</strong></div>
+            </div>
+          </div>
+
+          <div class="action-grid-2">
+            <button type="button" class="big-btn red" data-add-tx="gave">+ ${t.gave}</button>
+            <button type="button" class="big-btn green" data-add-tx="took">+ ${t.took}</button>
+          </div>
+
+          <div class="quick-comm">
+            <button type="button" class="comm-btn wa" data-comm="wa">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <span>${t.whatsapp}</span>
+            </button>
+            <button type="button" class="comm-btn" data-comm="sms">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span>${t.sms}</span>
+            </button>
+            <button type="button" class="comm-btn" data-comm="copy">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>${t.copy}</span>
+            </button>
+            <button type="button" class="comm-btn" data-comm="call">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span>${t.call}</span>
+            </button>
+            <button type="button" class="comm-btn" data-comm="pdf">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>${t.pdf}</span>
+            </button>
+          </div>
+
+          <h3 class="section-title">${t.history} <span class="count">(${rows.length})</span></h3>
+          <div class="list-card">
+            ${rows.length === 0 ? `<div class="empty">${t.noTx}</div>` : rows.map((r) => `
+              <div class="tx-row" style="flex-direction:column;align-items:stretch;gap:4px;">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;">
+                  <div class="tx-note" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(r.note || (r.kind === 'took' ? t.took : t.gave))}</div>
+                  <div class="row-amt tabular ${r.kind === 'took' ? 'green' : 'red'}" style="flex-shrink:0;">${r.kind === 'took' ? '+' : '−'} ${money(r.amount)}</div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <div class="tx-meta" style="margin-top:0;">
+                    <span>${fmtDate(r.date)}</span>
+                    <button type="button" class="tx-link" data-edit-tx="${r.id}">${t.edit}</button>
+                    <button type="button" class="tx-link del" data-del-tx="${r.id}">${t.del}</button>
+                  </div>
+                  <div class="row-tag tabular" style="margin-top:0;flex-shrink:0;">${r.kind === 'took' ? t.took : t.gave} · ${t.running}: ${money(Math.abs(r.run))}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderCash() {
+        const t = tr();
+        if (!state.settings.cashOnboarded) {
+          return `
+            <div class="onboard-wrap">
+              <h2 class="onboard-title">${t.cashOnboardTitle}</h2>
+              <svg viewBox="0 0 260 175" style="width:230px;max-width:100%;height:auto;margin:0 auto;display:block;" aria-hidden="true">
+                <!-- Soft halo -->
+                <ellipse cx="130" cy="148" rx="95" ry="14" fill="#eef5fc" />
+                <!-- Open ledger book -->
+                <path d="M40 72 Q85 60 130 74 Q175 60 220 72 L212 140 Q170 130 130 144 Q90 130 48 140 Z" fill="#1b85f3" />
+                <path d="M48 66 Q88 56 128 70 L128 134 Q88 122 54 132 Z" fill="#ffffff" stroke="#d7e6f7" stroke-width="1.5" />
+                <path d="M212 66 Q172 56 132 70 L132 134 Q172 122 206 132 Z" fill="#ffffff" stroke="#d7e6f7" stroke-width="1.5" />
+                <!-- Left blue bars -->
+                <rect x="66" y="98" width="12" height="24" rx="3" fill="#60a5fa" />
+                <rect x="83" y="84" width="12" height="38" rx="3" fill="#1b85f3" />
+                <rect x="100" y="91" width="12" height="31" rx="3" fill="#38bdf8" />
+                <!-- Right orange bars + green trend arrow -->
+                <rect x="146" y="102" width="12" height="20" rx="3" fill="#fb923c" />
+                <rect x="163" y="92" width="12" height="30" rx="3" fill="#f97316" />
+                <rect x="180" y="98" width="12" height="24" rx="3" fill="#ef4444" />
+                <path d="M144 92 L162 79 L176 86 L192 72" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M183 71 L194 71 L193 82" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                <!-- Top orange shopping bag -->
+                <rect x="102" y="24" width="32" height="30" rx="6" fill="#fb923c" />
+                <path d="M110 24 Q118 11 126 24" fill="none" stroke="#ea580c" stroke-width="3" stroke-linecap="round" />
+                <!-- Floating green up arrow -->
+                <path d="M74 52 V36 M66 43 L74 34 L82 43" fill="none" stroke="#16a34a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+                <!-- Coral receipt -->
+                <path d="M158 22 H188 V58 L183 54 L178 58 L173 54 L168 58 L163 54 L158 58 Z" fill="#fda4af" />
+                <line x1="165" y1="32" x2="181" y2="32" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+                <line x1="165" y1="40" x2="181" y2="40" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+                <line x1="165" y1="48" x2="176" y2="48" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+                <!-- Red down arrow -->
+                <path d="M204 38 V54 M196 47 L204 56 L212 47" fill="none" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+                <!-- Small delivery truck -->
+                <rect x="196" y="106" width="34" height="22" rx="4" fill="#fb923c" />
+                <rect x="226" y="112" width="16" height="16" rx="3" fill="#60a5fa" />
+                <circle cx="206" cy="130" r="5" fill="#1e3a5f" />
+                <circle cx="232" cy="130" r="5" fill="#1e3a5f" />
+                <!-- Small blue note left -->
+                <rect x="28" y="64" width="28" height="32" rx="6" fill="#60a5fa" />
+                <line x1="34" y1="74" x2="50" y2="74" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round" />
+                <line x1="34" y1="82" x2="46" y2="82" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round" />
+                <!-- Small green cart left -->
+                <path d="M24 108 H32 L38 128 H58 L62 114 H35" fill="none" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="42" cy="134" r="3.5" fill="#16a34a" />
+                <circle cx="55" cy="134" r="3.5" fill="#16a34a" />
+              </svg>
+              <div class="onboard-checks">
+                ${t.cashOnboardItems.map((it) => `
+                  <div class="onboard-check">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>${esc(it)}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <button type="button" class="onboard-cta" data-action="start-cash">${t.continueBtn}</button>
+            </div>
+          `;
+        }
+
+        const cutoff = ui.cashPeriod === 'today' ? todayISO() : ui.cashPeriod === 'week' ? agoISO(6) : ui.cashPeriod === 'month' ? agoISO(29) : '0000-01-01';
+        const filtered = state.cash.filter((x) => x.date >= cutoff).sort((a,b) => b.date.localeCompare(a.date));
+        let sumIn = 0, sumOut = 0;
+        filtered.forEach((x) => { if (x.kind === 'in') sumIn += Number(x.amount)||0; else sumOut += Number(x.amount)||0; });
+        const net = sumIn - sumOut;
+        return `
+          <div class="summary-card">
+            <div class="sum-col">
+              <div class="sum-label">${t.cashNet}</div>
+              <div class="sum-val blue tabular">${money(net)}</div>
+              <div style="display:flex;gap:14px;font-size:12.5px;">
+                <span style="color:var(--green);font-weight:700;" class="tabular">+ ${money(sumIn)}</span>
+                <span style="color:var(--red);font-weight:700;" class="tabular">− ${money(sumOut)}</span>
+              </div>
+            </div>
+            <button type="button" class="reports-btn" data-action="cash-report">
+              <div class="reports-ico">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <span>${t.cashReport}</span>
+            </button>
+          </div>
+
+          <div class="quick-row" style="margin-bottom:12px;">
+            ${[['today', t.periodToday], ['week', t.periodWeek], ['month', t.periodMonth], ['all', t.periodAll]].map(([id, lbl]) => `
+              <button type="button" class="chip ${ui.cashPeriod === id ? 'active' : ''}" data-cash-period="${id}">${lbl}</button>
+            `).join('')}
+          </div>
+
+          <div class="list-card">
+            ${filtered.length === 0 ? `<div class="empty">${t.noCash}</div>` : filtered.map((x) => `
+              <div class="tx-row" style="flex-direction:column;align-items:stretch;gap:4px;">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;">
+                  <div class="tx-note" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.note || (x.kind === 'in' ? t.cashIn : t.cashOut))}</div>
+                  <div class="row-amt tabular ${x.kind === 'in' ? 'green' : 'red'}" style="flex-shrink:0;">${x.kind === 'in' ? '+' : '−'} ${money(x.amount)}</div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <div class="tx-meta" style="margin-top:0;">
+                    <span>${fmtDate(x.date)}</span>
+                    ${x.category ? `<span class="cat-pill">${esc(x.category)}</span>` : ''}
+                  </div>
+                  <button type="button" class="tx-link del" data-del-cash="${x.id}">${t.del}</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderProfile() {
+        const t = tr();
+        const chev = `<svg class="menu-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+        const clientCount = state.contacts.filter((c) => c.type === 'client').length;
+        return `
+          <div class="profile-hdr">
+            <h2 class="profile-title">${t.navProfile}</h2>
+            <button type="button" class="invite-btn" data-action="invite-friends">
+              <span>${t.inviteFriends}</span>
+              <span class="invite-circle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              </span>
+            </button>
+          </div>
+
+          <div class="menu-list">
+            <button type="button" class="menu-row" data-action="open-bizcard">
+              <span class="menu-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8.5" cy="12" r="2.2"/><path d="M14 10h4M14 14h3"/></svg>
+              </span>
+              <span class="menu-lbl">${t.bizCard}</span>
+              ${chev}
+            </button>
+
+            <button type="button" class="menu-row" data-action="open-inventory">
+              <span class="menu-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+              </span>
+              <span class="menu-lbl">${t.invAndStaff}</span>
+              <span class="menu-badge">${state.inventory.length}</span>
+              ${chev}
+            </button>
+
+            <button type="button" class="menu-row" data-action="open-config">
+              <span class="menu-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </span>
+              <span class="menu-lbl" style="flex-direction:column;align-items:flex-start;gap:0;">
+                <span>${t.config}</span>
+                <span class="menu-sub">${t.openSettingsHint}</span>
+              </span>
+              ${chev}
+            </button>
+
+            <button type="button" class="menu-row" data-action="open-backup">
+              <span class="menu-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+              </span>
+              <span class="menu-lbl">
+                <span>${t.backup}</span>
+                <svg style="color:var(--green);" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.5 0 10-4.5 10-10S17.5 2 12 2 2 6.5 2 12s4.5 10 10 10z"/><path d="m8 12 3 3 5-6"/></svg>
+              </span>
+              ${chev}
+            </button>
+
+            <button type="button" class="menu-row" data-action="open-pro">
+              <span class="menu-ico" style="background:var(--green-soft);color:var(--green);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </span>
+              <span class="menu-lbl" style="flex-direction:column;align-items:flex-start;gap:0;">
+                <span>${t.planTitle}</span>
+                <span class="menu-sub">${state.settings.plan === 'pro' ? '★ ' + t.planPro : t.planUsed(clientCount)}</span>
+              </span>
+              ${chev}
+            </button>
+
+            <button type="button" class="menu-row" data-action="open-contact-us">
+              <span class="menu-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </span>
+              <span class="menu-lbl">
+                <span>${t.contactUs}</span>
+                <span class="menu-badge">0</span>
+              </span>
+              ${chev}
+            </button>
+          </div>
+
+          <div class="profile-footer">
+            <div>${t.about}</div>
+            <div>${t.version}</div>
+            <div>
+              <button type="button" data-action="open-terms">${t.terms}</button>·
+              <button type="button" data-action="open-privacy">${t.privacy}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function render() {
+        renderHeader();
+        renderNav();
+        renderPin();
+        const main = document.getElementById('main');
+        if (ui.nav === 'credit') {
+          const c = ui.contactId ? state.contacts.find((x) => x.id === ui.contactId) : null;
+          main.innerHTML = c ? renderDetail(c) : renderCreditList();
+        } else if (ui.nav === 'cash') {
+          main.innerHTML = renderCash();
+        } else {
+          main.innerHTML = renderProfile();
+        }
+      }
+
+      // === Modals ===
+      function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+      function openModal(html) {
+        document.getElementById('modal-root').innerHTML = `<div class="modal-backdrop" id="modal-bg"><div class="modal-sheet">${html}</div></div>`;
+        document.getElementById('modal-bg').addEventListener('click', (e) => { if (e.target.id === 'modal-bg') closeModal(); });
+      }
+
+      function openContactModal(type, editId = null) {
+        const t = tr();
+        if (!editId && type === 'client' && state.settings.plan !== 'pro' && state.contacts.filter((c)=>c.type==='client').length >= FREE_LIMIT) {
+          openProModal();
+          return;
+        }
+        const ex = editId ? state.contacts.find((c) => c.id === editId) : null;
+        openModal(`
+          <div class="modal-hdr">
+            <h3>${ex ? t.edit : (type === 'client' ? t.addClient : t.addSupplier)}</h3>
+            <button type="button" class="close-x" data-action="close-modal">✕</button>
+          </div>
+          <form id="contact-form">
+            <input type="hidden" name="type" value="${type}" />
+            <input type="hidden" name="editId" value="${editId || ''}" />
+            <div class="field"><label>${t.name} *</label><input class="input" name="name" required value="${esc(ex?.name||'')}" /></div>
+            <div class="field"><label>${t.phone}</label><input class="input" name="phone" type="tel" value="${esc(ex?.phone||'')}" placeholder="0550 00 00 00" /></div>
+            <div class="field"><label>${t.note}</label><input class="input" name="note" value="${esc(ex?.note||'')}" /></div>
+            ${type === 'client' ? `<div class="field"><label>${t.limit}</label><input class="input tabular" name="limit" type="number" min="0" value="${ex?.limit||''}" /></div>` : ''}
+            <button type="submit" class="big-btn blue" style="width:100%;height:46px;margin-top:6px;">${t.save}</button>
+          </form>
+        `);
+      }
+
+      function openTxModal(contactId, kind, editId = null) {
+        const t = tr();
+        const c = state.contacts.find((x) => x.id === contactId);
+        if (!c) return;
+        const ex = editId ? state.txs.find((x) => x.id === editId) : null;
+        const k = ex ? ex.kind : kind;
+        const s = statsFor(contactId);
+        const notes = c.type === 'client'
+          ? (k === 'gave' ? t.notesClientDebt : t.notesClientPay)
+          : (k === 'took' ? t.notesSupDebt : t.notesSupPay);
+        const colorCls = k === 'took' ? 'green' : 'red';
+        openModal(`
+          <div class="modal-hdr">
+            <h3>${k === 'took' ? t.took : t.gave} — ${esc(c.name)}</h3>
+            <button type="button" class="close-x" data-action="close-modal">✕</button>
+          </div>
+          <form id="tx-form">
+            <input type="hidden" name="contactId" value="${contactId}" />
+            <input type="hidden" name="kind" value="${k}" />
+            <input type="hidden" name="editId" value="${editId || ''}" />
+            <div class="amt-display ${colorCls}">
+              <input id="tx-amt" name="amount" type="number" inputmode="decimal" step="any" min="0" value="${ex ? ex.amount : ''}" placeholder="0" class="tabular" />
+              <strong style="color:var(--muted);">${esc(state.settings.currency)}</strong>
+            </div>
+            <div class="quick-row">
+              ${[500, 1000, 2000, 5000].map((v) => `<button type="button" class="chip" data-add-amt="${v}">+${fmtRaw(v)}</button>`).join('')}
+              ${s.net > 0 ? `<button type="button" class="chip active" data-set-amt="${s.net}">${t.fullPay}</button>` : ''}
+            </div>
+            <div class="keypad">
+              ${['1','2','3','4','5','6','7','8','9','00','0','⌫'].map((k) => `<button type="button" class="key-btn" data-pad="${k}">${k}</button>`).join('')}
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 130px;gap:8px;margin-bottom:8px;">
+              <input id="tx-note" class="input" name="note" value="${esc(ex?.note||'')}" placeholder="${t.noteOpt}" />
+              <input class="input" type="date" name="date" value="${esc(ex?.date || todayISO())}" style="font-size:12.5px;padding:8px;" />
+            </div>
+            <div class="quick-row" style="margin-bottom:12px;">
+              ${notes.map((n) => `<button type="button" class="chip" data-note="${esc(n)}">${esc(n)}</button>`).join('')}
+            </div>
+            <button type="submit" class="big-btn ${colorCls}" style="width:100%;height:48px;">${t.save}</button>
+          </form>
+        `);
+      }
+
+      function openCashModal() {
+        const t = tr();
+        openModal(`
+          <div class="modal-hdr">
+            <h3>${t.addCash}</h3>
+            <button type="button" class="close-x" data-action="close-modal">✕</button>
+          </div>
+          <form id="cash-form">
+            <div class="segmented" style="box-shadow:none;">
+              <button type="button" class="seg-btn active" data-cash-kind="in" style="color:var(--green);">+ ${t.cashIn}</button>
+              <button type="button" class="seg-btn" data-cash-kind="out" style="color:var(--red);">− ${t.cashOut}</button>
+            </div>
+            <input type="hidden" id="cash-kind-inp" name="kind" value="in" />
+            <div class="field"><label>${esc(state.settings.currency)}</label><input class="input tabular" name="amount" type="number" inputmode="decimal" step="any" min="0" required placeholder="0" style="font-size:22px;font-weight:800;" /></div>
+            <div class="field"><label>${t.cashCategory}</label>
+              <select class="select" name="category">${t.cashCats.map((cat) => `<option value="${esc(cat)}">${esc(cat)}</option>`).join('')}</select>
+            </div>
+            <div class="field"><label>${t.note}</label><input id="cash-note" class="input" name="note" placeholder="${t.noteOpt}" /></div>
+            <div class="quick-row" style="margin-bottom:10px;">
+              ${[...t.notesCashIn, ...t.notesCashOut].map((n) => `<button type="button" class="chip" data-cash-note="${esc(n)}">${esc(n)}</button>`).join('')}
+            </div>
+            <div class="field"><label>${t.date}</label><input class="input" type="date" name="date" value="${todayISO()}" /></div>
+            <button type="submit" class="big-btn blue" style="width:100%;height:46px;">${t.save}</button>
+          </form>
+        `);
+      }
+
+      function openCashReportModal() {
+        const t = tr();
+        const cutoff = ui.cashPeriod === 'today' ? todayISO() : ui.cashPeriod === 'week' ? agoISO(6) : ui.cashPeriod === 'month' ? agoISO(29) : '0000-01-01';
+        const rows = state.cash.filter((x) => x.date >= cutoff).sort((a,b) => b.date.localeCompare(a.date));
+        let sumIn = 0, sumOut = 0;
+        const byCat = {};
+        rows.forEach((x) => {
+          const amt = Number(x.amount)||0;
+          if (x.kind === 'in') sumIn += amt; else sumOut += amt;
+          const cat = x.category || '—';
+          byCat[cat] = (byCat[cat] || 0) + (x.kind === 'in' ? amt : -amt);
+        });
+        openModal(`
+          <div class="modal-hdr no-print">
+            <h3>${t.cashReport} — ${t.navCash}</h3>
+            <button type="button" class="close-x" data-action="close-modal">✕</button>
+          </div>
+          <div id="print-area" style="border:1px solid var(--border);border-radius:14px;padding:14px;background:#fff;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+              <strong>${esc(state.settings.shopName)}</strong>
+              <span style="font-size:12px;color:var(--muted);">${fmtDate(todayISO())}</span>
+            </div>
+            <div class="kpi-grid" style="box-shadow:none;margin-bottom:10px;">
+              <div class="kpi-box" style="box-shadow:none;"><div class="k-lbl">${t.cashIn}</div><div class="k-val tabular" style="color:var(--green);">+${fmtRaw(sumIn)} ${esc(state.settings.currency)}</div></div>
+              <div class="kpi-box" style="box-shadow:none;"><div class="k-lbl">${t.cashOut}</div><div class="k-val tabular" style="color:var(--red);">−${fmtRaw(sumOut)} ${esc(state.settings.currency)}</div></div>
+            </div>
+            <table class="print-table">
+              <thead><tr><th>${t.date}</th><th>${t.cashCategory}</th><th>${t.note}</th><th>${t.cashNet}</th></tr></thead>
+              <tbody>${rows.map((r) => `<tr><td>${fmtDate(r.date)}</td><td>${esc(r.category||'—')}</td><td>${esc(r.note||'—')}</td><td class="tabular" style="font-weight:700;color:${r.kind==='in'?'var(--green)':'var(--red)'};">${r.kind==='in'?'+':'−'}${fmtRaw(r.amount)}</td></tr>`).join('')}</tbody>
+            </table>
+          </div>
+          <button type="button" class="big-btn blue no-print" data-action="do-print" style="width:100%;height:44px;margin-top:12px;">${t.printPdf}</button>
+        `);
+      }
+
+      function openBizCardModal() {
+        const t = tr();
+        const s = state.settings;
+        openModal(`
+          <div class="modal-hdr no-print">
+            <h3>${t.bizCard}</h3>
+            <button type="button" class="close-x" data-action="close-modal">✕</button>
+          </div>
+          <div id="print-area">
+            <div class="biz-card">
+              <div class="biz-cat">${esc(s.shopCategory || 'Commerce')}</div>
+              <div class="biz-name">${esc(s.shopName)}</div>
+              <div class="biz-line">📞 ${esc(s.shopPhone)}</div>
+              ${s.shopAddress ? `<div class="biz-line">📍 ${esc(s.shopAddress)}</div>` : ''}
+              ${s.shopHours ? `<div class="biz-line">🕒 ${esc(s.shopHours)}</div>` : ''}
+            </div>
+          </div>
+          <div class="btn-row no-print" style="margin-bottom:12px;">
+            <button type="button" class="btn-soft primary" data-action="share-bizcard" style="flex:1;">${t.shareWa}</button>
+            <button type="button" class="btn-soft" data-action="do-print" style="flex:1;">${t.printPdf}</button>
+          </div>
+          <form id="bizcard-form" class="no-print">
+            <div class="field"><label>${t.shopName}</label><input class="input" name="shopName" value="${esc(s.shopName)}" /></div>
+            <div class="field"><label>${t.bizCategory}</label><input class="input" name="shopCategory" value="${esc(s.shopCategory||'')}" /></div>
+            <div class="field"><label>${t.shopPhone}</label><input class="input" name="shopPhone" value="${esc(s.shopPhone)}" /></div>
+            <div class="field"><label>${t.bizAddress}</label><input class="input" name="shopAddress" value="${esc(s.shopAddress||'')}" /></div>
+            <div class="field"><label>${t.bizHours}</label><input class="input" name="shopHours" value="${esc(s.shopHours||'')}" /></div>
+            <button type="submit" class="big-btn blue" style="width:100%;height:44px;">${t.save}</button>
+          </form>
+        `);
+      }
+
+      function openInventoryModal() {
+        const t = tr();
+        openModal(`
+          <div class="modal-hdr">
+            <h3>${t.invAndStaff}</h3>
+            <button type="button" class="close-x" data-action="close-modal">✕</button>
+          </div>
+          <div style="font-size:13px;font-weight:800;margin-bottom:6px;">${t.stockTitle} (${state.inventory.length})</div>
+          <div class="list-card" style="margin-bottom:12px;box-shadow:none;">
+            ${state.inventory.length === 0 ? `<div class="empty" style="padding:18px;">—</div>` : state.inventory.map((it) => `
+              <div class="tx-row">
+                <div style="min-width:0;flex:1;">
+                  <div class="tx-note">${esc(it.name)}</div>
+                  <div class="tx-meta"><span class="tabular">${money(it.price)}</span> · <strong class="tabular">${t.itemQty}: ${it.qty}</strong></div>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <button type="button" class="chip" data-qty-id="${it.id}" data-qty-d="-1" style="padding:0 10px;">−</button>
+                  <button type="button" class="chip" data-qty-id="${it.id}" data-qty-d="1" style="padding:0 10px;">+</button>
+                  <button type="button" class="tx-link del" data-del-item="${it.id}">✕</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <form id="inv-form" style="margin-bottom:14px;">
+            <div style="font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px;">${t.addItem}</div>
+            <div style="display:grid;grid-template-columns:1fr 86px 64px;gap:6px;margin-bottom:8px;">
+              <input class="input" name="name" required placeholder="${t.itemName}" style="padding:9px;" />
+              <input class="input tabular" name="price" type="number" min="0" required placeholder="${t.itemPrice}" style="padding:9px;" />
+              <input class="input tabular" name="qty" type="number" min="0" value="1" placeholder="${t.itemQty}" style="padding:9px;" />
+            </div>
+            <button type="submit" class="big-btn blue" style="width:100%;height:42px;font-size:13.5px;">+ ${t.addItem}</button>
+          </form>
+          <div style="border-top:1px solid var(--border);padding-top:10px;">
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin-bottom:4px;">
+              <span>${t.staffTitle}</span>
+              <span class="cat-pill">${t.proTag}</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);">${t.staffProNote}</div>
+          </div>
+        `);
+      }
+
+      function openConfigModal() {
+        const t = tr();
+        openModal(`
+          <div class="modal-hdr">
+            <h3>${t.config}</h3>
+            <button type="button" class="close-x" data-action="close-modal">✕</button>
+          </div>
+          <form id="profile-form">
+            <div class="field"><label>${t.shopName}</label><input class="input" name="shopName" value="${esc(state.settings.shopName)}" /></div>
+            <div class="field"><label>${t.shopPhone}</label><input class="input" name="shopPhone" value="${esc(state.settings.shopPhone)}" /></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div class="field"><label>${t.currency}</label>
+                <select class="select" name="currency">${['DA','MAD','TND','€','FCFA','$'].map((cur) => `<option value="${cur}" ${state.settings.currency===cur?'selected':''}>${cur}</option>`).join('')}</select>
+              </div>
+              <div class="field"><label>${t.language}</label>
+                <select class="select" name="lang">
+                  <option value="fr" ${state.settings.lang==='fr'?'selected':''}>Français</option>
+                  <option value="ar" ${state.settings.lang==='ar'?'selected':''}>العربية</option>
+                </select>
+              </div>
+            </div>
+            <div class="field"><label>${t.tmplFr}</label><textarea class="textarea" rows="2" name="templateFr">${esc(state.settings.templateFr)}</textarea></div>
+            <div class="field"><label>${t.tmplAr}</label><textarea class="textarea" dir="rtl" rows="2" name="templateAr">${esc(state.settings.templateAr)}</textarea></div>
+            <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">${t.vars}</div>
+            <button type="submit" class="big-btn blue" style="width:100%;height:44px;font-size:14px;">${t.save}</button>
+          </form>
+          <div style="border-top:1px solid var(--border);margin-top:14px;padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:13px;font-weight:800;">${t.pinTitle}</div>
+              <div style="font-size:12px;color:${state.settings.pinEnabled?'var(--green)':'var(--muted)'};font-weight:600;">${state.settings.pinEnabled ? t.pinOn : t.pinOff}</div>
+            </div>
+            <div class="btn-row">
+              ${state.settings.pinEnabled
+                ? `<button type="button" class="btn-soft" data-action="lock-now">${t.pinLock}</button><button type="button" class="btn-soft danger" data-action="disable-pin">${t.pinDisable}</button>`
+                : `<button type="button" class="btn-soft primary" data-action="enable-pin">${t.pinEnable}</button>`}
+            </div>
+          </div>
+        `);
+      }
+
+      function openBackupModal() {
+        const t = tr();
+        openModal(`
+          <div class="modal-hdr">
+            <h3>${t.backup}</h3>
+            <button type="button" class="close-x" data-action="close-modal">✕</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--green-soft);color:var(--green);font-size:12.5px;font-weight:700;margin-bottom:14px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.5 0 10-4.5 10-10S17.5 2 12 2 2 6.5 2 12s4.5 10 10 10z"/><path d="m8 12 3 3 5-6"/></svg>
+            <span>${t.backupSynced} (${state.contacts.length} contacts · ${state.txs.length} op.)</span>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-soft primary" data-action="export-json" style="flex:1;">${t.exportJson}</button>
+            <label class="btn-soft" style="cursor:pointer;flex:1;">${t.importJson}<input id="import-file" type="file" accept=".json" class="hidden" /></label>
+          </div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button type="button" class="btn-soft" data-action="reset-demo" style="flex:1;">${t.resetDemo}</button>
+            <button type="button" class="btn-soft danger" data-action="wipe-all" style="flex:1;">${t.wipeAll}</button>
+          </div>
+        `);
+      }
+
+      function openReportsModal() {
+        const t = tr();
+        const clients = state.contacts.filter((c) => c.type === 'client');
+        const cIds = new Set(clients.map((c) => c.id));
+        const days = [];
+        for (let i = 6; i >= 0; i--) {
+          const iso = agoISO(i);
+          let g = 0, tk = 0;
+          state.txs.forEach((x) => {
+            if (!cIds.has(x.contactId) || x.date !== iso) return;
+            if (x.kind === 'gave') g += Number(x.amount)||0; else tk += Number(x.amount)||0;
+          });
+          days.push({ lbl: iso.slice(8)+'/'+iso.slice(5,7), gave: g, took: tk });
+        }
+        const maxV = Math.max(100, ...days.map((d) => Math.max(d.gave, d.took)));
+        let totalGave = 0, totalTook = 0;
+        state.txs.forEach((x) => { if (!cIds.has(x.contactId)) return; if (x.kind==='gave') totalGave += Number(x.amount)||0; else totalTook += Number(x.amount)||0; });
+        const recov = totalGave > 0 ? Math.min(100, Math.round(totalTook / totalGave * 100)) : 100;
+        const ranked = clients.map((c) => ({ ...c, s: statsFor(c.id) })).filter((c) => c.s.net > 0).sort((a,b) => b.s.net - a.s.net);
+        const late = ranked.filter((c) => c.s.late);
+
+        const bars = days.map((d, i) => {
+          const cx = 10 + i * 52 + 26;
+          const hG = Math.max(d.gave > 0 ? 4 : 0, d.gave / maxV * 110);
+          const hT = Math.max(d.took > 0 ? 4 : 0, d.took / maxV * 110);
+          return `<g>
+            <rect x="${cx-15}" y="${130-hG}" width="13" height="${hG}" rx="3" fill="#ef4444" />
+            <rect x="${cx+2}" y="${130-hT}" width="13" height="${hT}" rx="3" fill="#16a34a" />
+            <text x="${cx}" y="148" text-anchor="middle" font-size="11" fill="#708299">${d.lbl}</text>
+          </g>`;
+        }).join('');
+
+        openModal(`
+          <div class="modal-hdr">
+            <h3>${t.reportsTitle}</h3>
+            <button type="button" class="close-x" data-action="close-modal">✕</button>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box"><div class="k-lbl">${t.gave}</div><div class="k-val tabular" style="color:var(--red);">${money(totalGave)}</div></div>
+            <div class="kpi-box"><div class="k-lbl">${t.took}</div><div class="k-val tabular" style="color:var(--green);">${money(totalTook)}</div></div>
+            <div class="kpi-box" style="grid-column:span 2;"><div class="k-lbl">${t.recovery}</div><div class="k-val tabular" style="color:var(--blue);">${recov}%</div></div>
+          </div>
+          <div style="font-size:13px;font-weight:800;margin-bottom:6px;">${t.chart7}</div>
+          <div class="bar-legend">
+            <span><span class="dot" style="background:var(--red);"></span>${t.gave}</span>
+            <span><span class="dot" style="background:var(--green);"></span>${t.took}</span>
+          </div>
+          <div class="chart-wrap">
+            <svg viewBox="0 0 384 156" style="width:100%;height:auto;display:block;">
+              <line x1="8" y1="130" x2="376" y2="130" stroke="#e3ecf5" />
+              ${bars}
+            </svg>
+          </div>
+          <div style="font-size:13px;font-weight:800;margin:12px 0 6px;">${t.topDebtors}</div>
+          ${ranked.slice(0,5).map((c) => `
+            <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;">
+              <strong>${esc(c.name)}</strong>
+              <strong class="tabular" style="color:var(--red);">${money(c.s.net)}</strong>
+            </div>
+          `).join('') || `<div style="font-size:12px;color:var(--muted);">${t.noOverdue}</div>`}
+          <div style="font-size:13px;font-weight:800;margin:12px 0 6px;">${t.overdueAlerts}</div>
+          ${late.length === 0 ? `<div style="font-size:12px;color:var(--green);font-weight:600;">${t.noOverdue}</div>` : late.map((c) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);gap:8px;">
+              <div style="min-width:0;"><div style="font-size:13px;font-weight:700;">${esc(c.name)}</div><div style="font-size:11.5px;color:var(--muted);">${c.s.days}j · ${money(c.s.net)}</div></div>
+              <button type="button" class="btn-soft primary" data-wa-id="${c.id}" style="height:32px;font-size:12px;">${t.remind}</button>
+            </div>
+          `).join('')}
+        `);
+      }
+
+      function buildStatementText(c) {
+        const t = tr();
+        const s = statsFor(c.id);
+        const list = state.txs.filter((x) => x.contactId === c.id).sort((a,b) => a.date.localeCompare(b.date));
+        const lines = [state.settings.shopName, `${t.statementTitle}: ${c.name}`, fmtDate(todayISO()), '---'];
+        list.forEach((x) => lines.push(`${fmtDate(x.date)} | ${x.kind==='took'?t.took:t.gave}: ${fmtRaw(x.amount)} ${state.settings.currency} | ${x.note||'-'}`));
+        lines.push('---', `${c.type==='supplier'?t.balanceSupplier:t.balanceClient}: ${fmtRaw(Math.abs(s.net))} ${state.settings.currency}`);
+        if (state.settings.plan !== 'pro') lines.push(t.watermark);
+        return lines.join('\n');
+      }
+
+      function openStatement(c) {
+        const t = tr();
+        const s = statsFor(c.id);
+        const isSup = c.type === 'supplier';
+        const list = state.txs.filter((x) => x.contactId === c.id).sort((a,b) => a.date.localeCompare(b.date));
+        let run = 0;
+        const rows = list.map((x) => {
+          const amt = Number(x.amount)||0;
+          run += isSup ? (x.kind==='took'?amt:-amt) : (x.kind==='gave'?amt:-amt);
+          return { ...x, run: fmtNum(run) };
+        });
+        openModal(`
+          <div class="modal-hdr no-print">
+            <h3>${t.statementTitle}</h3>
+            <button type="button" class="close-x" data-action="close-modal">✕</button>
+          </div>
+          <div id="print-area" style="border:1px solid var(--border);border-radius:14px;padding:14px;background:#fff;">
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:8px;">
+              <div><strong>${esc(state.settings.shopName)}</strong><div style="font-size:11.5px;color:var(--muted);">${esc(state.settings.shopPhone)}</div></div>
+              <div style="text-align:end;font-size:11.5px;color:var(--muted);">${fmtDate(todayISO())}</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <strong>${esc(c.name)}</strong>
+              <strong class="tabular" style="font-size:17px;color:${s.net>0?(isSup?'var(--green)':'var(--red)'):'var(--green)'};">${fmtRaw(Math.abs(s.net))} ${esc(state.settings.currency)}</strong>
+            </div>
+            <table class="print-table">
+              <thead><tr><th>${t.date}</th><th>${t.note}</th><th>${t.took}/${t.gave}</th><th>${t.running}</th></tr></thead>
+              <tbody>${rows.map((r) => `<tr><td>${fmtDate(r.date)}</td><td>${esc(r.note||'—')}</td><td class="tabular" style="color:${r.kind==='took'?'var(--green)':'var(--red)'};font-weight:700;">${r.kind==='took'?t.took:t.gave} ${fmtRaw(r.amount)}</td><td class="tabular">${fmtRaw(Math.abs(r.run))}</td></tr>`).join('')}</tbody>
+            </table>
+            ${state.settings.plan!=='pro'?`<div style="text-align:center;font-size:11px;color:var(--muted);margin-top:10px;">${t.watermark}</div>`:''}
+          </div>
+          <div class="btn-row no-print" style="margin-top:12px;">
+            <button type="button" class="btn-soft primary" data-action="do-print" style="flex:1;">${t.printPdf}</button>
+            <button type="button" class="btn-soft" data-copy-stmt="${c.id}" style="flex:1;">${t.copyTxt}</button>
+            <button type="button" class="btn-soft" data-dl-stmt="${c.id}" style="flex:1;">${t.dlTxt}</button>
+          </div>
+        `);
+      }
+
+      function openSummaryPrint() {
+        const t = tr();
+        const type = ui.type;
+        const rows = state.contacts.filter((c) => c.type === type).map((c) => ({ ...c, s: statsFor(c.id) }));
+        openModal(`
+          <div class="modal-hdr no-print">
+            <h3>${t.allListTitle} — ${type==='client'?t.clientsTitle:t.suppliersTitle}</h3>
+            <button type="button" class="close-x" data-action="close-modal">✕</button>
+          </div>
+          <div id="print-area" style="border:1px solid var(--border);border-radius:14px;padding:14px;background:#fff;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+              <strong>${esc(state.settings.shopName)}</strong>
+              <span style="font-size:12px;color:var(--muted);">${fmtDate(todayISO())}</span>
+            </div>
+            <table class="print-table">
+              <thead><tr><th>${t.name}</th><th>${t.phone}</th><th>${t.took}</th><th>${t.gave}</th></tr></thead>
+              <tbody>${rows.map((r) => `<tr><td><strong>${esc(r.name)}</strong></td><td>${esc(r.phone||'—')}</td><td class="tabular" style="color:var(--green);">${fmtRaw(r.s.took)}</td><td class="tabular" style="color:var(--red);">${fmtRaw(r.s.gave)}</td></tr>`).join('')}</tbody>
+            </table>
+          </div>
+          <button type="button" class="big-btn blue no-print" data-action="do-print" style="width:100%;height:44px;margin-top:12px;">${t.printPdf}</button>
+        `);
+      }
+
+      function openProModal() {
+        const t = tr();
+        openModal(`
+          <div class="modal-hdr">
+            <h3>${t.proModalTitle}</h3>
+            <button type="button" class="close-x" data-action="close-modal">✕</button>
+          </div>
+          <p style="font-size:13px;color:var(--muted);margin-top:0;">${t.proSub}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+            <span class="chip">BaridiMob</span><span class="chip">Edahabia</span><span class="chip">CIB</span><span class="chip">Code prépayé</span>
+          </div>
+          <form id="pro-form">
+            <div class="field"><label>${t.proCodeLabel}</label><input class="input" name="code" placeholder="KREDI-PRO" style="text-transform:uppercase;" /></div>
+            <button type="submit" class="big-btn blue" style="width:100%;height:44px;">${t.activate}</button>
+          </form>
+        `);
+      }
+
+      function openHelpModal() {
+        const t = tr();
+        openModal(`
+          <div class="modal-hdr">
+            <h3>${t.helpTitle}</h3>
+            <button type="button" class="close-x" data-action="close-modal">✕</button>
+          </div>
+          <ol style="padding-inline-start:18px;font-size:13px;line-height:1.65;margin:0 0 14px;">
+            ${t.helpSteps.map((s) => `<li>${esc(s)}</li>`).join('')}
+          </ol>
+          <button type="button" class="big-btn blue" data-action="close-modal" style="width:100%;height:44px;">${t.close}</button>
+        `);
+      }
+
+      function openConfirm(title, onYes) {
+        const t = tr();
+        openModal(`
+          <div class="modal-hdr"><h3>${esc(title)}</h3></div>
+          <div class="action-grid-2" style="margin-bottom:0;">
+            <button type="button" class="btn-soft" style="height:44px;" data-action="close-modal">${t.cancel}</button>
+            <button type="button" class="big-btn red" style="height:44px;" id="confirm-yes">${t.del}</button>
+          </div>
+        `);
+        document.getElementById('confirm-yes').addEventListener('click', () => { closeModal(); onYes(); });
+      }
+
+      function renderPin() {
+        const ov = document.getElementById('pin-overlay');
+        if (!ui.locked) { ov.classList.add('hidden'); return; }
+        const t = tr();
+        ov.classList.remove('hidden');
+        ov.innerHTML = `
+          <div style="text-align:center;width:100%;max-width:280px;">
+            <div class="hdr-book" style="width:52px;height:52px;margin:0 auto 12px;border-radius:16px;">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h2 style="margin:0;font-size:18px;font-weight:800;">${esc(state.settings.shopName)}</h2>
+            <p style="font-size:12.5px;color:${ui.pinErr?'var(--red)':'var(--muted)'};margin:4px 0 0;">${ui.pinErr ? t.pinWrong : t.pinPrompt}</p>
+            <div class="pin-dots" style="justify-content:center;">
+              ${[0,1,2,3].map((i) => `<span class="pin-dot ${ui.pinBuf.length>i ? (ui.pinErr?'err':'filled') : ''}"></span>`).join('')}
+            </div>
+            <div class="keypad">
+              ${['1','2','3','4','5','6','7','8','9','C','0','⌫'].map((k) => `<button type="button" class="key-btn" style="height:54px;background:#fff;" data-pin="${k}">${k}</button>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function copyStr(str) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(str).then(() => toast(tr().copied)).catch(() => fbCopy(str));
+        } else fbCopy(str);
+      }
+      function fbCopy(str) {
+        const ta = document.createElement('textarea');
+        ta.value = str; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); toast(tr().copied); } catch (e) {}
+        ta.remove();
+      }
+
+      // === Global Event Delegation (ZERO inline onclick attributes!) ===
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('button, a');
+        if (!btn) return;
+        const d = btn.dataset;
+        const t = tr();
+
+        if (btn.id === 'btn-lang') {
+          state.settings.lang = state.settings.lang === 'fr' ? 'ar' : 'fr';
+          saveState(); render(); return;
+        }
+        if (btn.id === 'btn-privacy') {
+          state.settings.hideAmounts = !state.settings.hideAmounts;
+          saveState(); render(); return;
+        }
+        if (btn.id === 'btn-help') { openHelpModal(); return; }
+
+        if (d.nav) { ui.nav = d.nav; ui.contactId = null; render(); return; }
+        if (d.type) { ui.type = d.type; ui.contactId = null; ui.search = ''; render(); return; }
+        if (d.filter) { ui.filter = d.filter; render(); return; }
+        if (d.cashPeriod) { ui.cashPeriod = d.cashPeriod; render(); return; }
+        if (d.openContact) { ui.contactId = d.openContact; render(); return; }
+        if (d.editContact) { const c = state.contacts.find((x)=>x.id===d.editContact); if(c) openContactModal(c.type, c.id); return; }
+        if (d.delContact) {
+          openConfirm(t.confirmDelContact, () => {
+            state.contacts = state.contacts.filter((x) => x.id !== d.delContact);
+            state.txs = state.txs.filter((x) => x.contactId !== d.delContact);
+            ui.contactId = null; saveState(); toast(t.deleted); render();
+          });
+          return;
+        }
+        if (d.addTx) { if (ui.contactId) openTxModal(ui.contactId, d.addTx); return; }
+        if (d.editTx) { const x = state.txs.find((m)=>m.id===d.editTx); if(x) openTxModal(x.contactId, x.kind, x.id); return; }
+        if (d.delTx) {
+          openConfirm(t.confirmDelTx, () => {
+            state.txs = state.txs.filter((x) => x.id !== d.delTx);
+            saveState(); toast(t.deleted); render();
+          });
+          return;
+        }
+        if (d.delCash) {
+          openConfirm(t.confirmDelTx, () => {
+            state.cash = state.cash.filter((x) => x.id !== d.delCash);
+            saveState(); toast(t.deleted); render();
+          });
+          return;
+        }
+        if (d.comm && ui.contactId) {
+          const c = state.contacts.find((x) => x.id === ui.contactId);
+          if (!c) return;
+          const msg = reminderMsg(c, statsFor(c.id).net);
+          if (d.comm === 'wa') {
+            const wa = waNumber(c.phone);
+            window.open(wa ? `https://wa.me/${wa}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+          } else if (d.comm === 'sms') {
+            window.location.href = `sms:${(c.phone||'').replace(/\s+/g,'')}?body=${encodeURIComponent(msg)}`;
+          } else if (d.comm === 'copy') copyStr(msg);
+          else if (d.comm === 'call') {
+            if (!c.phone) toast(t.noPhone, 'error');
+            else window.location.href = `tel:${c.phone.replace(/\s+/g,'')}`;
+          } else if (d.comm === 'pdf') openStatement(c);
+          return;
+        }
+        if (d.waId) {
+          const c = state.contacts.find((x) => x.id === d.waId);
+          if (c) {
+            const wa = waNumber(c.phone);
+            const msg = reminderMsg(c, statsFor(c.id).net);
+            window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+          }
+          return;
+        }
+        if (d.copyStmt) { const c = state.contacts.find((x)=>x.id===d.copyStmt); if(c) copyStr(buildStatementText(c)); return; }
+        if (d.dlStmt) {
+          const c = state.contacts.find((x)=>x.id===d.dlStmt);
+          if (c) {
+            const b = new Blob([buildStatementText(c)], { type: 'text/plain;charset=utf-8' });
+            const u = URL.createObjectURL(b);
+            const a = document.createElement('a'); a.href = u; a.download = `releve_${c.name.replace(/\s+/g,'_')}.txt`; a.click();
+            URL.revokeObjectURL(u);
+          }
+          return;
+        }
+        if (d.pad) {
+          const inp = document.getElementById('tx-amt');
+          if (!inp) return;
+          if (d.pad === '⌫') inp.value = inp.value.slice(0, -1);
+          else if (inp.value.length < 10) inp.value += d.pad;
+          return;
+        }
+        if (d.addAmt) { const inp = document.getElementById('tx-amt'); if (inp) inp.value = String((Number(inp.value)||0) + Number(d.addAmt)); return; }
+        if (d.setAmt) { const inp = document.getElementById('tx-amt'); if (inp) inp.value = d.setAmt; return; }
+        if (d.note) { const inp = document.getElementById('tx-note'); if (inp) inp.value = d.note; return; }
+        if (d.cashNote) { const inp = document.getElementById('cash-note'); if (inp) inp.value = d.cashNote; return; }
+        if (d.cashKind) {
+          document.getElementById('cash-kind-inp').value = d.cashKind;
+          btn.parentElement.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          return;
+        }
+        if (d.pin) {
+          if (d.pin === 'C') ui.pinBuf = '';
+          else if (d.pin === '⌫') ui.pinBuf = ui.pinBuf.slice(0, -1);
+          else if (ui.pinBuf.length < 4) ui.pinBuf += d.pin;
+          ui.pinErr = false;
+          if (ui.pinBuf.length === 4) {
+            if (ui.pinBuf === state.settings.pin) { ui.locked = false; ui.pinBuf = ''; }
+            else { ui.pinErr = true; setTimeout(() => { ui.pinBuf = ''; renderPin(); }, 450); }
+          }
+          renderPin();
+          return;
+        }
+
+        if (d.qtyId) {
+          const item = state.inventory.find((x) => x.id === d.qtyId);
+          if (item) {
+            item.qty = Math.max(0, (Number(item.qty)||0) + Number(d.qtyD||0));
+            saveState(); openInventoryModal(); render();
+          }
+          return;
+        }
+        if (d.delItem) {
+          state.inventory = state.inventory.filter((x) => x.id !== d.delItem);
+          saveState(); openInventoryModal(); render();
+          return;
+        }
+
+        switch (d.action) {
+          case 'start-cash': state.settings.cashOnboarded = true; saveState(); render(); break;
+          case 'cash-report': openCashReportModal(); break;
+          case 'invite-friends':
+            if (navigator.share) navigator.share({ title: 'Krédi+', text: t.inviteMsg }).catch(() => copyStr(t.inviteMsg));
+            else copyStr(t.inviteMsg);
+            break;
+          case 'open-bizcard': openBizCardModal(); break;
+          case 'share-bizcard': {
+            const s = state.settings;
+            const txt = `${s.shopName}\n${s.shopCategory||''}\n📞 ${s.shopPhone}\n📍 ${s.shopAddress||''}\n🕒 ${s.shopHours||''}`.trim();
+            window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
+            break;
+          }
+          case 'open-inventory': openInventoryModal(); break;
+          case 'open-config': openConfigModal(); break;
+          case 'open-backup': openBackupModal(); break;
+          case 'open-contact-us':
+            openModal(`<div class="modal-hdr"><h3>${t.contactUs}</h3><button type="button" class="close-x" data-action="close-modal">✕</button></div>
+              <p style="font-size:13px;color:var(--muted);line-height:1.55;margin-top:0;">${t.contactMsg}</p>
+              <button type="button" class="big-btn blue" data-action="close-modal" style="width:100%;height:44px;">${t.close}</button>`);
+            break;
+          case 'open-terms':
+            openModal(`<div class="modal-hdr"><h3>${t.terms}</h3><button type="button" class="close-x" data-action="close-modal">✕</button></div>
+              <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-top:0;">${t.termsBody}</p>
+              <button type="button" class="big-btn blue" data-action="close-modal" style="width:100%;height:44px;">${t.close}</button>`);
+            break;
+          case 'open-privacy':
+            openModal(`<div class="modal-hdr"><h3>${t.privacy}</h3><button type="button" class="close-x" data-action="close-modal">✕</button></div>
+              <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-top:0;">${t.privacyBody}</p>
+              <button type="button" class="big-btn blue" data-action="close-modal" style="width:100%;height:44px;">${t.close}</button>`);
+            break;
+          case 'add-contact': openContactModal(ui.type); break;
+          case 'add-cash': openCashModal(); break;
+          case 'back-list': ui.contactId = null; render(); break;
+          case 'toggle-filters': ui.showFilters = !ui.showFilters; render(); break;
+          case 'open-reports': openReportsModal(); break;
+          case 'print-summary': openSummaryPrint(); break;
+          case 'do-print': window.print(); break;
+          case 'close-modal': closeModal(); break;
+          case 'open-pro': openProModal(); break;
+          case 'enable-pin':
+            openModal(`<div class="modal-hdr"><h3>${t.pinSetPrompt}</h3><button type="button" class="close-x" data-action="close-modal">✕</button></div>
+              <form id="pin-form"><input class="input tabular" name="pin" type="password" inputmode="numeric" maxlength="4" pattern="\\d{4}" required placeholder="••••" style="text-align:center;font-size:26px;letter-spacing:0.5em;margin-bottom:12px;" />
+              <button type="submit" class="big-btn blue" style="width:100%;height:44px;">${t.save}</button></form>`);
+            break;
+          case 'lock-now': ui.locked = true; ui.pinBuf = ''; renderPin(); break;
+          case 'disable-pin': state.settings.pinEnabled = false; state.settings.pin = ''; saveState(); render(); closeModal(); break;
+          case 'export-json': {
+            const b = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const u = URL.createObjectURL(b);
+            const a = document.createElement('a'); a.href = u; a.download = `kredi_backup_${todayISO()}.json`; a.click();
+            URL.revokeObjectURL(u); toast(t.saved); break;
+          }
+          case 'reset-demo': {
+            const l = state.settings.lang; state = demoState(); state.settings.lang = l; ui.contactId = null; saveState(); closeModal(); toast(t.saved); render(); break;
+          }
+          case 'wipe-all':
+            openConfirm(t.wipeConfirm, () => { state.contacts = []; state.txs = []; state.cash = []; state.inventory = []; ui.contactId = null; saveState(); toast(t.deleted); render(); });
+            break;
+        }
+      });
+
+      document.addEventListener('input', (e) => {
+        if (e.target.id === 'search-inp') {
+          ui.search = e.target.value;
+          const pos = e.target.selectionStart;
+          render();
+          const inp = document.getElementById('search-inp');
+          if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        if (e.target.id === 'sort-sel') { ui.sort = e.target.value; render(); return; }
+        if (e.target.id === 'import-file') {
+          const file = e.target.files?.[0]; if (!file) return;
+          const r = new FileReader();
+          r.onload = () => {
+            try {
+              const p = JSON.parse(String(r.result));
+              if (!p.settings || !Array.isArray(p.contacts)) throw new Error();
+              state = {
+                settings: { ...demoState().settings, ...p.settings },
+                contacts: p.contacts,
+                txs: p.txs || [],
+                cash: p.cash || [],
+                inventory: Array.isArray(p.inventory) ? p.inventory : [],
+              };
+              ui.contactId = null; saveState(); closeModal(); toast(tr().saved); render();
+            } catch (err) { toast('JSON invalide', 'error'); }
+          };
+          r.readAsText(file);
+        }
+      });
+
+      document.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const t = tr();
+        const fd = new FormData(e.target);
+
+        if (e.target.id === 'contact-form') {
+          const name = String(fd.get('name')||'').trim();
+          if (!name) { toast(t.nameReq, 'error'); return; }
+          const type = String(fd.get('type'));
+          const editId = String(fd.get('editId')||'');
+          const data = { name, phone: String(fd.get('phone')||'').trim(), note: String(fd.get('note')||'').trim(), limit: Math.max(0, Number(fd.get('limit'))||0) };
+          if (editId) {
+            const idx = state.contacts.findIndex((x) => x.id === editId);
+            if (idx >= 0) state.contacts[idx] = { ...state.contacts[idx], ...data };
+          } else {
+            const id = uid(type === 'client' ? 'c' : 's');
+            state.contacts.unshift({ id, type, ...data });
+            ui.contactId = id;
+          }
+          saveState(); closeModal(); toast(t.saved); render();
+        } else if (e.target.id === 'tx-form') {
+          const amt = fmtNum(fd.get('amount'));
+          if (amt <= 0) { toast(t.invalidAmt, 'error'); return; }
+          const editId = String(fd.get('editId')||'');
+          const note = String(fd.get('note')||'').trim();
+          const date = String(fd.get('date')||todayISO());
+          if (editId) {
+            const idx = state.txs.findIndex((x) => x.id === editId);
+            if (idx >= 0) state.txs[idx] = { ...state.txs[idx], amount: amt, note, date };
+          } else {
+            state.txs.push({ id: uid('t'), contactId: String(fd.get('contactId')), kind: String(fd.get('kind')), amount: amt, note, date });
+          }
+          saveState(); closeModal(); toast(t.saved); render();
+        } else if (e.target.id === 'cash-form') {
+          const amt = fmtNum(fd.get('amount'));
+          if (amt <= 0) { toast(t.invalidAmt, 'error'); return; }
+          state.cash.unshift({
+            id: uid('k'),
+            kind: String(fd.get('kind')),
+            amount: amt,
+            category: String(fd.get('category')||''),
+            note: String(fd.get('note')||'').trim(),
+            date: String(fd.get('date')||todayISO()),
+          });
+          saveState(); closeModal(); toast(t.saved); render();
+        } else if (e.target.id === 'profile-form') {
+          state.settings.shopName = String(fd.get('shopName')||'Krédi+').trim();
+          state.settings.shopPhone = String(fd.get('shopPhone')||'').trim();
+          state.settings.currency = String(fd.get('currency')||'DA');
+          state.settings.lang = String(fd.get('lang')||'fr');
+          state.settings.templateFr = String(fd.get('templateFr')||state.settings.templateFr);
+          state.settings.templateAr = String(fd.get('templateAr')||state.settings.templateAr);
+          saveState(); closeModal(); toast(t.saved); render();
+        } else if (e.target.id === 'bizcard-form') {
+          state.settings.shopName = String(fd.get('shopName')||'Krédi+').trim();
+          state.settings.shopCategory = String(fd.get('shopCategory')||'').trim();
+          state.settings.shopPhone = String(fd.get('shopPhone')||'').trim();
+          state.settings.shopAddress = String(fd.get('shopAddress')||'').trim();
+          state.settings.shopHours = String(fd.get('shopHours')||'').trim();
+          saveState(); openBizCardModal(); toast(t.saved); render();
+        } else if (e.target.id === 'inv-form') {
+          const name = String(fd.get('name')||'').trim();
+          const price = fmtNum(fd.get('price'));
+          const qty = Math.max(0, Math.round(Number(fd.get('qty'))||0));
+          if (!name) return;
+          state.inventory.unshift({ id: uid('p'), name, price, qty });
+          saveState(); openInventoryModal(); toast(t.saved); render();
+        } else if (e.target.id === 'pin-form') {
+          const pin = String(fd.get('pin')||'').trim();
+          if (/^\d{4}$/.test(pin)) {
+            state.settings.pin = pin; state.settings.pinEnabled = true; saveState(); closeModal(); toast(t.saved); render();
+          }
+        } else if (e.target.id === 'pro-form') {
+          const code = String(fd.get('code')||'').trim().toUpperCase();
+          if (code === PRO_CODE) { state.settings.plan = 'pro'; saveState(); closeModal(); toast(t.proActivated); render(); }
+          else toast(t.invalidCode, 'error');
+        }
+      });
+
+      render();
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
