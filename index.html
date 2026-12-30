@@ -336,27 +336,50 @@
       overflow: hidden;
       box-shadow: var(--shadow);
     }
-    .contact-row {
-      width: 100%;
-      border: 0;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-      padding: 13px 14px;
+    .contact-row-wrap {
       display: flex;
       align-items: center;
-      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding-inline-end: 10px;
+      gap: 4px;
+    }
+    .contact-row-wrap:last-child { border-bottom: 0; }
+    .contact-row {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      padding: 13px 6px 13px 14px;
+      padding-inline: 14px 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
       text-align: start;
       transition: background 0.12s;
     }
-    .contact-row:last-child { border-bottom: 0; }
     .contact-row:active { background: var(--surface-soft); }
+    .row-del-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 0;
+      background: var(--red-soft);
+      color: var(--red);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.1s, background 0.12s;
+    }
+    .row-del-btn:active { transform: scale(0.92); background: #fee2e2; }
     .avatar {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
       background: var(--blue-soft);
       color: var(--text);
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -365,17 +388,21 @@
     }
     .row-main { flex: 1; min-width: 0; }
     .row-name {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      min-width: 0;
+    }
+    .row-name > span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
     .row-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
       margin-top: 2px;
       white-space: nowrap;
@@ -383,15 +410,18 @@
       text-overflow: ellipsis;
     }
     .row-right { text-align: end; flex-shrink: 0; }
-    .row-amt { font-size: 15px; font-weight: 800; }
+    .row-amt { font-size: 13.5px; font-weight: 800; direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    .sum-val, .bal-net, .k-val { direction: ltr; unicode-bidi: isolate; }
+    .hdr-title { direction: ltr; unicode-bidi: isolate; }
+    [dir="rtl"] .sum-val, [dir="rtl"] .bal-net, [dir="rtl"] .k-val, [dir="rtl"] .hdr-title { text-align: right; }
     .row-amt.green { color: var(--green); }
     .row-amt.red { color: var(--red); }
     .row-amt.muted { color: var(--muted); }
-    .row-tag { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+    .row-tag { font-size: 11px; color: var(--muted); margin-top: 1px; }
     .badge-late {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 1px 6px;
+      padding: 1px 5px;
       border-radius: 6px;
       background: var(--amber-soft);
       color: var(--amber);
@@ -1634,17 +1664,22 @@
               const tag = !isPos && !isNeg ? t.settled : (type === 'supplier' ? (isPos ? t.took : t.gave) : (isPos ? t.gave : t.took));
               const lastTxt = s.lastDate ? t.daysAgo(daysSince(s.lastDate)) : '—';
               return `
-                <button type="button" class="contact-row" data-open-contact="${c.id}">
-                  <div class="avatar">${esc((c.name.trim()[0] || '?').toUpperCase())}</div>
-                  <div class="row-main">
-                    <div class="row-name"><span>${esc(c.name)}</span>${s.late ? `<span class="badge-late">${t.late}</span>` : ''}</div>
-                    <div class="row-sub">${lastTxt}${c.note ? ' · ' + esc(c.note) : ''}</div>
-                  </div>
-                  <div class="row-right">
-                    <div class="row-amt tabular ${cls}">${money(Math.abs(s.net))}</div>
-                    <div class="row-tag">${tag}</div>
-                  </div>
-                </button>
+                <div class="contact-row-wrap">
+                  <button type="button" class="contact-row" data-open-contact="${c.id}">
+                    <div class="avatar">${esc((c.name.trim()[0] || '?').toUpperCase())}</div>
+                    <div class="row-main">
+                      <div class="row-name"><span>${esc(c.name)}</span>${s.late ? `<span class="badge-late">${t.late}</span>` : ''}</div>
+                      <div class="row-sub">${lastTxt}${c.note ? ' · ' + esc(c.note) : ''}</div>
+                    </div>
+                    <div class="row-right">
+                      <div class="row-amt tabular ${cls}">${money(Math.abs(s.net))}</div>
+                      <div class="row-tag">${tag}</div>
+                    </div>
+                  </button>
+                  <button type="button" class="row-del-btn" data-del-contact="${c.id}" title="${t.del}" aria-label="${t.del} ${esc(c.name)}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  </button>
+                </div>
               `;
             }).join('')}
           </div>
@@ -2481,10 +2516,17 @@
         if (d.openContact) { ui.contactId = d.openContact; render(); return; }
         if (d.editContact) { const c = state.contacts.find((x)=>x.id===d.editContact); if(c) openContactModal(c.type, c.id); return; }
         if (d.delContact) {
-          openConfirm(t.confirmDelContact, () => {
+          const target = state.contacts.find((x) => x.id === d.delContact);
+          const msg = target
+            ? (state.settings.lang === 'ar'
+                ? `حذف « ${target.name} » وكل سجله؟`
+                : `Supprimer « ${target.name} » et tout son historique ?`)
+            : t.confirmDelContact;
+          openConfirm(msg, () => {
             state.contacts = state.contacts.filter((x) => x.id !== d.delContact);
             state.txs = state.txs.filter((x) => x.contactId !== d.delContact);
-            ui.contactId = null; saveState(); toast(t.deleted); render();
+            if (ui.contactId === d.delContact) ui.contactId = null;
+            saveState(); toast(t.deleted); render();
           });
           return;
         }
